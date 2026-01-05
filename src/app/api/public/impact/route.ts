@@ -7,7 +7,7 @@ export async function GET() {
   try {
     // Fetch impact metrics from database
     const [meetings, rsvps, donations] = await Promise.all([
-      db.meeting.count(),
+      db.programSession.count(),
       db.rSVP.count(),
       db.donation.aggregate({
         _sum: {
@@ -22,7 +22,7 @@ export async function GET() {
       _count: true
     })
 
-    const livesImpacted = rsvps.length + uniqueDonors.length
+    const livesImpacted = rsvps + uniqueDonors.length
 
     return NextResponse.json({
       totalMeetings: meetings,
