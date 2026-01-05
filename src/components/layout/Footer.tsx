@@ -53,6 +53,9 @@ export default function Footer() {
               <p className="text-gray-400 text-sm leading-relaxed">
                 Empowering individuals and communities through recovery, hope, and transformation. Building a world where everyone has a vision for their future.
               </p>
+              <p className="text-gray-400 text-sm leading-relaxed mt-3 pt-3 border-t border-gray-700">
+                <span className="text-indigo-400 font-semibold">501(c)(3) Nonprofit Organization</span> • Donations are tax-deductible
+              </p>
             </div>
 
             {/* Quick Links */}
@@ -197,14 +200,14 @@ export default function Footer() {
               <p>© 2025 A Vision For You Recovery. All rights reserved.</p>
             </div>
             <div className="flex gap-6 text-sm text-gray-400">
-              <Link href="#" className="hover:text-white transition">
+              <Link href="/privacy" className="hover:text-white transition">
                 Privacy Policy
               </Link>
-              <Link href="#" className="hover:text-white transition">
-                Terms of Service
+              <Link href="/terms" className="hover:text-white transition">
+                Terms of Use
               </Link>
-              <Link href="#" className="hover:text-white transition">
-                Cookie Policy
+              <Link href="/donate" className="hover:text-white transition">
+                Donate
               </Link>
             </div>
             <div className="flex items-center gap-2 text-gray-400">

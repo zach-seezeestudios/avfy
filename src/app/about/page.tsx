@@ -113,6 +113,70 @@ export default function About() {
         </div>
       </section>
 
+      <section className="py-20 bg-gradient-to-r from-indigo-50 to-purple-50">
+        <div className="max-w-4xl mx-auto px-4">
+          <div className="bg-white p-12 rounded-lg shadow-lg border-l-4 border-purple-600">
+            <h2 className="text-4xl font-bold mb-8 text-center text-gray-900">Our Commitment to Transparency & Trust</h2>
+            
+            <div className="mb-12">
+              <div className="flex items-center mb-6">
+                <div className="w-12 h-12 bg-gradient-to-r from-purple-600 to-blue-600 rounded-full flex items-center justify-center mr-4">
+                  <span className="text-white font-bold">✓</span>
+                </div>
+                <h3 className="text-2xl font-bold text-gray-900">501(c)(3) Nonprofit Status</h3>
+              </div>
+              <p className="text-lg text-gray-700 leading-relaxed ml-16">A Vision For You is a registered 501(c)(3) nonprofit organization (EIN: [To be updated with actual EIN]). This status is granted by the IRS to organizations that operate exclusively for charitable, educational, or social purposes and reinvest all revenues back into our mission.</p>
+            </div>
+
+            <div className="mb-12">
+              <div className="flex items-center mb-6">
+                <div className="w-12 h-12 bg-gradient-to-r from-green-600 to-emerald-600 rounded-full flex items-center justify-center mr-4">
+                  <span className="text-white font-bold">✓</span>
+                </div>
+                <h3 className="text-2xl font-bold text-gray-900">Tax-Deductible Giving</h3>
+              </div>
+              <p className="text-lg text-gray-700 leading-relaxed ml-16">Your donations to A Vision For You are fully tax-deductible. We encourage you to consult with your tax advisor about the tax implications of your charitable contribution. All donations support our core mission of providing housing, treatment, education, and support services to those in recovery.</p>
+            </div>
+
+            <div className="mb-12">
+              <div className="flex items-center mb-6">
+                <div className="w-12 h-12 bg-gradient-to-r from-blue-600 to-cyan-600 rounded-full flex items-center justify-center mr-4">
+                  <span className="text-white font-bold">✓</span>
+                </div>
+                <h3 className="text-2xl font-bold text-gray-900">Financial Accountability</h3>
+              </div>
+              <p className="text-lg text-gray-700 leading-relaxed ml-16">As a nonprofit organization, A Vision For You operates with complete transparency. Our financial statements and annual 990 forms are available to the public through the IRS and charity databases. We maintain rigorous accounting practices and are accountable to our donors, clients, and community.</p>
+            </div>
+
+            <div className="mb-8">
+              <div className="flex items-center mb-6">
+                <div className="w-12 h-12 bg-gradient-to-r from-pink-600 to-red-600 rounded-full flex items-center justify-center mr-4">
+                  <span className="text-white font-bold">✓</span>
+                </div>
+                <h3 className="text-2xl font-bold text-gray-900">Mission-Driven Operations</h3>
+              </div>
+              <p className="text-lg text-gray-700 leading-relaxed ml-16">Every donation goes directly to supporting our mission. Our leadership, board members, and staff are committed to the vision that everyone deserves a second chance. We maintain the highest ethical standards and operate with integrity in all dealings.</p>
+            </div>
+
+            <div className="mt-12 p-8 bg-purple-50 rounded-lg border border-purple-200">
+              <p className="text-center text-gray-700 mb-4">
+                <span className="font-semibold text-purple-900">Questions about our nonprofit status or financial practices?</span>
+              </p>
+              <p className="text-center text-gray-600">
+                Contact us at{' '}
+                <a href="mailto:info@avisionforyourecovery.org" className="text-purple-600 hover:text-purple-900 font-semibold underline">
+                  info@avisionforyourecovery.org
+                </a>
+                {' '}or call{' '}
+                <a href="tel:+15027496344" className="text-purple-600 hover:text-purple-900 font-semibold underline">
+                  (502) 749-6344
+                </a>
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section className="bg-gradient-to-r from-blue-600 to-green-600 text-white py-20">
         <div className="max-w-4xl mx-auto px-4 text-center">
           <h2 className="text-4xl font-bold mb-6">Ready to Join the Community?</h2>

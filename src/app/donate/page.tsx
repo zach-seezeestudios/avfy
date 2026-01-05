@@ -258,6 +258,25 @@ export default function Donate() {
               </div>
             </div>
 
+            {/* Donation Disclosure */}
+            <div className="bg-blue-50 border-l-4 border-blue-600 p-6 rounded-lg mb-8">
+              <h3 className="text-lg font-bold text-gray-900 mb-3">Tax-Deductible Giving</h3>
+              <div className="space-y-2 text-gray-700 text-sm">
+                <p>
+                  <strong>A Vision For You is a registered 501(c)(3) nonprofit organization.</strong> Contributions are tax-deductible to the extent permitted by law.
+                </p>
+                <p>
+                  Donations are voluntary and no goods or services are provided in exchange. You will receive a tax receipt via email within 24 hours of your donation.
+                </p>
+                <p className="text-xs text-gray-600 mt-2">
+                  • Donations support recovery programs, housing, and community services
+                </p>
+                <p className="text-xs text-gray-600">
+                  • Federal Tax ID: [To be updated with actual EIN]
+                </p>
+              </div>
+            </div>
+
             {error && (
               <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-6 flex gap-2">
                 <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
