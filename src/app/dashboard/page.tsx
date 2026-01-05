@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
-import { Calendar, Users, Heart, LogOut, Settings } from 'lucide-react'
+import { Calendar, Heart, LogOut, Settings } from 'lucide-react'
 
 interface Meeting {
   id: string
@@ -37,6 +37,7 @@ export default function Dashboard() {
   const [assessment, setAssessment] = useState<Assessment | null>(null)
   const [loading, setLoading] = useState(true)
   const [filter, setFilter] = useState('all')
+  const [activeTab, setActiveTab] = useState<'upcoming' | 'my-meetings'>('upcoming')
 
   useEffect(() => {
     if (status === 'unauthenticated') {
@@ -156,99 +157,187 @@ export default function Dashboard() {
           </div>
         )}
 
-        {/* Upcoming Meetings */}
+        {/* Meetings Section with Tabs */}
         <div className="mb-12">
-          <div className="flex justify-between items-center mb-6">
-            <h2 className="text-2xl font-bold text-gray-900">Upcoming Sessions</h2>
-            <div className="flex gap-2">
-              <button
-                onClick={() => setFilter('all')}
-                className={`px-4 py-2 rounded-lg font-semibold transition ${filter === 'all' ? 'bg-brand-purple text-white' : 'bg-white text-gray-700 border border-gray-300 hover:border-brand-purple'}`}
-              >
-                All
-              </button>
-              <button
-                onClick={() => setFilter('online')}
-                className={`px-4 py-2 rounded-lg font-semibold transition ${filter === 'online' ? 'bg-brand-purple text-white' : 'bg-white text-gray-700 border border-gray-300 hover:border-brand-purple'}`}
-              >
-                Online
-              </button>
-              <button
-                onClick={() => setFilter('in_person')}
-                className={`px-4 py-2 rounded-lg font-semibold transition ${filter === 'in_person' ? 'bg-brand-purple text-white' : 'bg-white text-gray-700 border border-gray-300 hover:border-brand-purple'}`}
-              >
-                In-Person
-              </button>
-            </div>
+          {/* Tab Navigation */}
+          <div className="flex gap-4 mb-6 border-b border-gray-200">
+            <button
+              onClick={() => setActiveTab('upcoming')}
+              className={`pb-3 px-2 font-semibold transition ${
+                activeTab === 'upcoming'
+                  ? 'text-brand-purple border-b-2 border-brand-purple'
+                  : 'text-gray-600 hover:text-gray-900'
+              }`}
+            >
+              Upcoming Sessions
+            </button>
+            <button
+              onClick={() => setActiveTab('my-meetings')}
+              className={`pb-3 px-2 font-semibold transition ${
+                activeTab === 'my-meetings'
+                  ? 'text-brand-purple border-b-2 border-brand-purple'
+                  : 'text-gray-600 hover:text-gray-900'
+              }`}
+            >
+              My Meetings
+            </button>
           </div>
 
-          {filteredMeetings.length === 0 ? (
-            <div className="text-center py-12 bg-white rounded-lg border border-gray-200">
-              <Calendar className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-              <p className="text-gray-600">No upcoming sessions. Check back soon!</p>
-            </div>
-          ) : (
-            <div className="grid gap-6">
-              {filteredMeetings.map(meeting => (
-                <div key={meeting.id} className="bg-white rounded-lg shadow hover:shadow-lg transition p-6 border-l-4 border-brand-purple">
-                  <div className="flex justify-between items-start mb-4">
-                    <div className="flex-1">
-                      <h3 className="text-xl font-bold text-gray-900 mb-1">{meeting.title}</h3>
-                      <p className="text-gray-600">{meeting.description}</p>
-                    </div>
-                    <span className="bg-purple-100 text-brand-purple px-3 py-1 rounded-full text-sm font-semibold">
-                      {meeting.format === 'ONLINE' ? '🌐 Online' : '📍 In-Person'}
-                    </span>
-                  </div>
-
-                  <div className="grid md:grid-cols-2 gap-4 mb-4 text-sm text-gray-600">
-                    <div>
-                      <p className="font-semibold text-gray-900">📅 When</p>
-                      <p>{new Date(meeting.startTime).toLocaleDateString()} at {new Date(meeting.startTime).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</p>
-                    </div>
-                    <div>
-                      <p className="font-semibold text-gray-900">👥 Attendees</p>
-                      <p>{meeting.rsvps.length} people attending</p>
-                    </div>
-                  </div>
-
-                  {meeting.format === 'ONLINE' && meeting.link && (
-                    <div className="mb-4 bg-purple-50 p-3 rounded-lg border border-purple-200">
-                      <p className="text-sm text-gray-700"><strong>Meeting Link:</strong> <a href={meeting.link} className="text-brand-purple hover:underline">{meeting.link}</a></p>
-                    </div>
-                  )}
-
-                  {meeting.format === 'IN_PERSON' && meeting.location && (
-                    <div className="mb-4 bg-purple-50 p-3 rounded-lg border border-purple-200">
-                      <p className="text-sm text-gray-700"><strong>Location:</strong> {meeting.location}</p>
-                    </div>
-                  )}
-
+          {/* Upcoming Sessions Tab */}
+          {activeTab === 'upcoming' && (
+            <>
+              <div className="flex justify-between items-center mb-6">
+                <h2 className="text-2xl font-bold text-gray-900">Upcoming Sessions</h2>
+                <div className="flex gap-2">
                   <button
-                    onClick={() => handleRsvp(meeting.id)}
-                    className={`w-full py-2 rounded-lg font-semibold transition ${
-                      userRsvps.includes(meeting.id)
-                        ? 'bg-red-100 text-red-600 hover:bg-red-200'
-                        : 'bg-gradient-to-r from-brand-purple to-purple-700 text-white hover:from-purple-800 hover:to-purple-900'
-                    }`}
+                    onClick={() => setFilter('all')}
+                    className={`px-4 py-2 rounded-lg font-semibold transition ${filter === 'all' ? 'bg-brand-purple text-white' : 'bg-white text-gray-700 border border-gray-300 hover:border-brand-purple'}`}
                   >
-                    {userRsvps.includes(meeting.id) ? '✓ RSVP\'d' : 'RSVP'}
+                    All
+                  </button>
+                  <button
+                    onClick={() => setFilter('online')}
+                    className={`px-4 py-2 rounded-lg font-semibold transition ${filter === 'online' ? 'bg-brand-purple text-white' : 'bg-white text-gray-700 border border-gray-300 hover:border-brand-purple'}`}
+                  >
+                    Online
+                  </button>
+                  <button
+                    onClick={() => setFilter('in_person')}
+                    className={`px-4 py-2 rounded-lg font-semibold transition ${filter === 'in_person' ? 'bg-brand-purple text-white' : 'bg-white text-gray-700 border border-gray-300 hover:border-brand-purple'}`}
+                  >
+                    In-Person
                   </button>
                 </div>
-              ))}
-            </div>
+              </div>
+
+              {filteredMeetings.length === 0 ? (
+                <div className="text-center py-12 bg-white rounded-lg border border-gray-200">
+                  <Calendar className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                  <p className="text-gray-600">No upcoming sessions. Check back soon!</p>
+                </div>
+              ) : (
+                <div className="grid gap-6">
+                  {filteredMeetings.map(meeting => (
+                    <div key={meeting.id} className="bg-white rounded-lg shadow hover:shadow-lg transition p-6 border-l-4 border-brand-purple">
+                      <div className="flex justify-between items-start mb-4">
+                        <div className="flex-1">
+                          <h3 className="text-xl font-bold text-gray-900 mb-1">{meeting.title}</h3>
+                          <p className="text-gray-600">{meeting.description}</p>
+                        </div>
+                        <span className="bg-purple-100 text-brand-purple px-3 py-1 rounded-full text-sm font-semibold">
+                          {meeting.format === 'ONLINE' ? '🌐 Online' : '📍 In-Person'}
+                        </span>
+                      </div>
+
+                      <div className="grid md:grid-cols-2 gap-4 mb-4 text-sm text-gray-600">
+                        <div>
+                          <p className="font-semibold text-gray-900">📅 When</p>
+                          <p>{new Date(meeting.startTime).toLocaleDateString()} at {new Date(meeting.startTime).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</p>
+                        </div>
+                        <div>
+                          <p className="font-semibold text-gray-900">👥 Attendees</p>
+                          <p>{meeting.rsvps.length} people attending</p>
+                        </div>
+                      </div>
+
+                      {meeting.format === 'ONLINE' && meeting.link && (
+                        <div className="mb-4 bg-purple-50 p-3 rounded-lg border border-purple-200">
+                          <p className="text-sm text-gray-700"><strong>Meeting Link:</strong> <a href={meeting.link} className="text-brand-purple hover:underline">{meeting.link}</a></p>
+                        </div>
+                      )}
+
+                      {meeting.format === 'IN_PERSON' && meeting.location && (
+                        <div className="mb-4 bg-purple-50 p-3 rounded-lg border border-purple-200">
+                          <p className="text-sm text-gray-700"><strong>Location:</strong> {meeting.location}</p>
+                        </div>
+                      )}
+
+                      <button
+                        onClick={() => handleRsvp(meeting.id)}
+                        className={`w-full py-2 rounded-lg font-semibold transition ${
+                          userRsvps.includes(meeting.id)
+                            ? 'bg-red-100 text-red-600 hover:bg-red-200'
+                            : 'bg-gradient-to-r from-brand-purple to-purple-700 text-white hover:from-purple-800 hover:to-purple-900'
+                        }`}
+                      >
+                        {userRsvps.includes(meeting.id) ? '✓ RSVP\'d' : 'RSVP'}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+
+          {/* My Meetings Tab */}
+          {activeTab === 'my-meetings' && (
+            <>
+              <h2 className="text-2xl font-bold text-gray-900 mb-6">My Meetings</h2>
+              {userRsvps.length === 0 ? (
+                <div className="text-center py-12 bg-white rounded-lg border border-gray-200">
+                  <Calendar className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                  <p className="text-gray-600 mb-4">You haven't RSVP'd to any meetings yet.</p>
+                  <button
+                    onClick={() => setActiveTab('upcoming')}
+                    className="inline-block bg-brand-purple text-white px-6 py-2 rounded-lg font-semibold hover:bg-purple-800 transition"
+                  >
+                    Browse Upcoming Sessions
+                  </button>
+                </div>
+              ) : (
+                <div className="grid gap-6">
+                  {meetings
+                    .filter(m => userRsvps.includes(m.id))
+                    .sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime())
+                    .map(meeting => (
+                    <div key={meeting.id} className="bg-white rounded-lg shadow hover:shadow-lg transition p-6 border-l-4 border-brand-green">
+                      <div className="flex justify-between items-start mb-4">
+                        <div className="flex-1">
+                          <h3 className="text-xl font-bold text-gray-900 mb-1">{meeting.title}</h3>
+                          <p className="text-gray-600">{meeting.description}</p>
+                        </div>
+                        <span className="bg-green-100 text-brand-green px-3 py-1 rounded-full text-sm font-semibold">
+                          {meeting.format === 'ONLINE' ? '🌐 Online' : '📍 In-Person'}
+                        </span>
+                      </div>
+
+                      <div className="grid md:grid-cols-2 gap-4 mb-4 text-sm text-gray-600">
+                        <div>
+                          <p className="font-semibold text-gray-900">📅 When</p>
+                          <p>{new Date(meeting.startTime).toLocaleDateString()} at {new Date(meeting.startTime).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</p>
+                        </div>
+                        <div>
+                          <p className="font-semibold text-gray-900">👥 Attendees</p>
+                          <p>{meeting.rsvps.length} people attending</p>
+                        </div>
+                      </div>
+
+                      {meeting.format === 'ONLINE' && meeting.link && (
+                        <div className="mb-4 bg-green-50 p-3 rounded-lg border border-green-200">
+                          <p className="text-sm text-gray-700"><strong>Meeting Link:</strong> <a href={meeting.link} className="text-brand-green hover:underline">{meeting.link}</a></p>
+                        </div>
+                      )}
+
+                      {meeting.format === 'IN_PERSON' && meeting.location && (
+                        <div className="mb-4 bg-green-50 p-3 rounded-lg border border-green-200">
+                          <p className="text-sm text-gray-700"><strong>Location:</strong> {meeting.location}</p>
+                        </div>
+                      )}
+
+                      <button
+                        onClick={() => handleRsvp(meeting.id)}
+                        className="w-full py-2 rounded-lg font-semibold transition bg-red-100 text-red-600 hover:bg-red-200"
+                      >
+                        ✓ Cancel RSVP
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
           )}
         </div>
 
-        {/* Community Link */}
-        <div className="bg-gradient-to-r from-brand-purple to-brand-green text-white rounded-lg p-8 text-center shadow-lg">
-          <Users className="w-12 h-12 mx-auto mb-4" />
-          <h2 className="text-2xl font-bold mb-2">Join Our Community</h2>
-          <p className="mb-6">Connect with others, attend online AA meetings, chat with peers, and find support 24/7</p>
-          <a href="https://mightynetworks.com/" target="_blank" rel="noopener noreferrer" className="inline-block bg-white text-brand-purple px-8 py-3 rounded-lg font-bold hover:bg-gray-50 transition">
-            Visit Mighty Networks Community
-          </a>
-        </div>
       </div>
     </div>
   )
