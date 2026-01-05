@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { useSession, signOut } from 'next-auth/react'
-import { Home, Calendar, BookOpen, Users, DollarSign, LogOut, User, Settings, Bell, Menu, X, ChevronDown } from 'lucide-react'
+import { Home, Calendar, BookOpen, Users, DollarSign, LogOut, User, Settings, Menu, X, ChevronDown } from 'lucide-react'
 import { useState } from 'react'
 
 export default function Navbar() {
@@ -146,13 +146,6 @@ export default function Navbar() {
               <div className="animate-pulse bg-blue-700 rounded-full w-10 h-10"></div>
             ) : session ? (
               <>
-                <Link
-                  href="/notifications"
-                  className="hidden sm:flex items-center gap-2 bg-purple-700 hover:bg-brand-green text-white p-2 rounded-lg transition-colors"
-                  title="Your meeting notifications"
-                >
-                  <Bell className="w-4 h-4" />
-                </Link>
                 <div className="hidden sm:block relative">
                   <button
                     onClick={() => setShowUserMenu(!showUserMenu)}
@@ -176,15 +169,6 @@ export default function Navbar() {
                       >
                         <Settings className="w-4 h-4" />
                         My Dashboard
-                      </Link>
-
-                      <Link
-                        href="/notifications"
-                        className="flex items-center gap-2 px-4 py-2 text-gray-700 hover:bg-blue-50 transition-colors"
-                        onClick={() => setShowUserMenu(false)}
-                      >
-                        <Bell className="w-4 h-4" />
-                        My Meetings
                       </Link>
 
                       {isAdmin && (

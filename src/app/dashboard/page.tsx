@@ -123,6 +123,10 @@ export default function Dashboard() {
             <p className="text-purple-100 mt-2">Your personal recovery dashboard</p>
           </div>
           <div className="flex gap-4">
+            <Link href="/admission" className="flex items-center gap-2 bg-brand-green text-brand-purple px-4 py-2 rounded-lg font-semibold hover:bg-green-400 transition">
+              <Settings className="w-4 h-4" />
+              Apply for Admission
+            </Link>
             <Link href="/assessment" className="flex items-center gap-2 bg-brand-green text-brand-purple px-4 py-2 rounded-lg font-semibold hover:bg-green-400 transition">
               <Settings className="w-4 h-4" />
               Reassess
