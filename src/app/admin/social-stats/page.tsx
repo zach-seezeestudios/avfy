@@ -51,16 +51,27 @@ export default function SocialStatsAdmin() {
         body: JSON.stringify(stats)
       })
 
+      const data = await response.json()
+
       if (response.ok) {
         setSaved(true)
         setTimeout(() => setSaved(false), 3000)
+        // Refresh the stats to show updated values
+        const refreshResponse = await fetch('/api/admin/social-stats')
+        if (refreshResponse.ok) {
+          const refreshedData = await refreshResponse.json()
+          setStats(refreshedData)
+        }
       } else {
-        const error = await response.json()
-        alert(`Failed to save: ${error.error || 'Please try again.'}`)
+        const errorMessage = data.details 
+          ? `${data.error}: ${Array.isArray(data.details) ? data.details.join(', ') : data.details}`
+          : data.error || 'Please try again.'
+        alert(`Failed to save: ${errorMessage}`)
       }
     } catch (error) {
       console.error('Failed to save stats:', error)
-      alert('Error saving stats. Please try again.')
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error'
+      alert(`Error saving stats: ${errorMessage}. Please try again.`)
     } finally {
       setLoading(false)
     }
@@ -96,10 +107,12 @@ export default function SocialStatsAdmin() {
             {platforms.map(platform => (
               <div key={platform.key} className="flex items-end gap-4">
                 <div className="flex-1">
-                  <label className={`block text-sm font-semibold ${platform.color} mb-2`}>
+                  <label htmlFor={`social-stats-${platform.key}`} className={`block text-sm font-semibold ${platform.color} mb-2`}>
                     {platform.label}
                   </label>
                   <input
+                    id={`social-stats-${platform.key}`}
+                    name={platform.key}
                     type="number"
                     value={stats[platform.key as keyof typeof stats]}
                     onChange={(e) => handleChange(platform.key, e.target.value)}

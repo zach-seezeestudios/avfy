@@ -233,8 +233,10 @@ export default function AdminNewsletter() {
             
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-gray-300 font-semibold mb-2">Title</label>
+                <label htmlFor="newsletter-title" className="block text-gray-300 font-semibold mb-2">Title</label>
                 <input
+                  id="newsletter-title"
+                  name="title"
                   type="text"
                   value={formData.title}
                   onChange={e => setFormData({ ...formData, title: e.target.value })}
@@ -245,8 +247,10 @@ export default function AdminNewsletter() {
               </div>
 
               <div>
-                <label className="block text-gray-300 font-semibold mb-2">Excerpt (Preview text)</label>
+                <label htmlFor="newsletter-excerpt" className="block text-gray-300 font-semibold mb-2">Excerpt (Preview text)</label>
                 <textarea
+                  id="newsletter-excerpt"
+                  name="excerpt"
                   value={formData.excerpt}
                   onChange={e => setFormData({ ...formData, excerpt: e.target.value })}
                   className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded text-white"
@@ -256,8 +260,10 @@ export default function AdminNewsletter() {
               </div>
 
               <div>
-                <label className="block text-gray-300 font-semibold mb-2">Content</label>
+                <label htmlFor="newsletter-content" className="block text-gray-300 font-semibold mb-2">Content</label>
                 <textarea
+                  id="newsletter-content"
+                  name="content"
                   value={formData.content}
                   onChange={e => setFormData({ ...formData, content: e.target.value })}
                   className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded text-white font-mono text-sm"
@@ -268,8 +274,10 @@ export default function AdminNewsletter() {
               </div>
 
               <div>
-                <label className="block text-gray-300 font-semibold mb-2">Image URL (optional)</label>
+                <label htmlFor="newsletter-image" className="block text-gray-300 font-semibold mb-2">Image URL (optional)</label>
                 <input
+                  id="newsletter-image"
+                  name="imageUrl"
                   type="url"
                   value={formData.imageUrl}
                   onChange={e => setFormData({ ...formData, imageUrl: e.target.value })}
@@ -279,8 +287,10 @@ export default function AdminNewsletter() {
               </div>
 
               <div>
-                <label className="block text-gray-300 font-semibold mb-2">Status</label>
+                <label htmlFor="newsletter-status" className="block text-gray-300 font-semibold mb-2">Status</label>
                 <select
+                  id="newsletter-status"
+                  name="status"
                   value={formData.status}
                   onChange={e => setFormData({ ...formData, status: e.target.value as any })}
                   className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded text-white"
