@@ -14,16 +14,6 @@ interface UserProfile {
   createdAt: string
 }
 
-interface RSVP {
-  id: string
-  session: {
-    title: string
-    startDate: string
-    format: string
-  }
-  status: string
-}
-
 interface Donation {
   id: string
   amount: number
@@ -37,7 +27,6 @@ export default function ProfilePage() {
   const router = useRouter()
   const { showToast } = useToast()
   const [profile, setProfile] = useState<UserProfile | null>(null)
-  const [rsvps, setRsvps] = useState<RSVP[]>([])
   const [donations, setDonations] = useState<Donation[]>([])
   const [loading, setLoading] = useState(true)
   const [editing, setEditing] = useState(false)
@@ -68,13 +57,6 @@ export default function ProfilePage() {
           name: data.name || '',
           email: data.email || ''
         })
-      }
-
-      // Fetch user RSVPs
-      const rsvpRes = await fetch('/api/rsvp/user')
-      if (rsvpRes.ok) {
-        const data = await rsvpRes.json()
-        setRsvps(data)
       }
 
       // Fetch user donations
@@ -224,27 +206,6 @@ export default function ProfilePage() {
               </div>
             </div>
 
-            {/* My RSVPs */}
-            <div className="bg-white rounded-xl shadow-md p-6">
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">My RSVPs</h2>
-              {rsvps.length === 0 ? (
-                <p className="text-gray-600">You haven't RSVP'd to any meetings yet.</p>
-              ) : (
-                <div className="space-y-3">
-                  {rsvps.map(rsvp => (
-                    <div key={rsvp.id} className="border border-gray-200 rounded-lg p-4">
-                      <h3 className="font-semibold text-gray-900">{rsvp.session.title}</h3>
-                      <p className="text-sm text-gray-600">
-                        {new Date(rsvp.session.startDate).toLocaleDateString()} at{' '}
-                        {new Date(rsvp.session.startDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                      </p>
-                      <p className="text-sm text-gray-500 mt-1">{rsvp.session.format}</p>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
             {/* My Donations */}
             <div className="bg-white rounded-xl shadow-md p-6">
               <h2 className="text-2xl font-bold text-gray-900 mb-4">My Donations</h2>
@@ -296,10 +257,6 @@ export default function ProfilePage() {
               <User className="w-12 h-12 mb-4 opacity-80" />
               <h3 className="text-lg font-semibold mb-2">Your Impact</h3>
               <div className="space-y-3">
-                <div>
-                  <p className="text-3xl font-bold">{rsvps.length}</p>
-                  <p className="text-blue-100 text-sm">Meetings Attended</p>
-                </div>
                 <div>
                   <p className="text-3xl font-bold">{donations.length}</p>
                   <p className="text-blue-100 text-sm">Donations Made</p>
