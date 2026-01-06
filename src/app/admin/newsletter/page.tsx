@@ -33,7 +33,10 @@ export default function AdminNewsletter() {
   const [editing, setEditing] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
   const [sending, setSending] = useState<string | null>(null)
+<<<<<<< HEAD
   const displayNewsletters = Array.isArray(newsletters) ? newsletters : []
+=======
+>>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
   const [formData, setFormData] = useState({
     title: '',
     content: '',
@@ -61,6 +64,7 @@ export default function AdminNewsletter() {
       const response = await fetch('/api/admin/newsletter', { cache: 'no-store' })
       if (response.ok) {
         const data = await response.json()
+<<<<<<< HEAD
         // Handle hardened API response formats, including nested shapes
         const items = Array.isArray(data)
           ? data
@@ -70,6 +74,11 @@ export default function AdminNewsletter() {
               ? data.data.data
               : []
         setNewsletters(items)
+=======
+        // Handle new hardened API response format { success: true, data: [...], pagination: {...} }
+        const newsletters = Array.isArray(data) ? data : (data.data || [])
+        setNewsletters(newsletters)
+>>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
       } else if (response.status === 401) {
         // Unauthorized - redirect to login
         router.push('/login')
@@ -90,6 +99,7 @@ export default function AdminNewsletter() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     
+<<<<<<< HEAD
     // Validate required fields
     if (!formData.title || !formData.content || !formData.excerpt) {
       showToast('Title, content, and excerpt are required', 'error')
@@ -117,12 +127,21 @@ export default function AdminNewsletter() {
 
       if (editing) {
         const newsletter = displayNewsletters.find(n => n.id === editing)
+=======
+    try {
+      if (editing) {
+        const newsletter = newsletters.find(n => n.id === editing)
+>>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
         if (!newsletter) return
         
         const response = await fetch(`/api/admin/newsletter/${newsletter.id}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
+<<<<<<< HEAD
           body: JSON.stringify(requestBody)
+=======
+          body: JSON.stringify(formData)
+>>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
         })
 
         if (response.ok) {
@@ -132,13 +151,21 @@ export default function AdminNewsletter() {
           fetchNewsletters()
         } else {
           const error = await response.json()
+<<<<<<< HEAD
           showToast(error.error || error.message || 'Failed to update newsletter', 'error')
+=======
+          showToast(error.error || 'Failed to update newsletter', 'error')
+>>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
         }
       } else {
         const response = await fetch('/api/admin/newsletter', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+<<<<<<< HEAD
           body: JSON.stringify(requestBody)
+=======
+          body: JSON.stringify(formData)
+>>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
         })
 
         if (response.ok) {
@@ -148,7 +175,11 @@ export default function AdminNewsletter() {
           fetchNewsletters()
         } else {
           const error = await response.json()
+<<<<<<< HEAD
           showToast(error.error || error.message || 'Failed to create newsletter', 'error')
+=======
+          showToast(error.error || 'Failed to create newsletter', 'error')
+>>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
         }
       }
     } catch (error: any) {
@@ -196,8 +227,12 @@ export default function AdminNewsletter() {
     setSending(id)
     try {
       const response = await fetch(`/api/admin/newsletter/${id}/send`, {
+<<<<<<< HEAD
         method: 'POST',
         credentials: 'include'
+=======
+        method: 'POST'
+>>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
       })
 
       if (response.ok) {
@@ -205,6 +240,7 @@ export default function AdminNewsletter() {
         showToast(`Newsletter sent to ${data.sentCount} subscribers!`, 'success')
         fetchNewsletters()
       } else {
+<<<<<<< HEAD
         // Try to parse JSON error; if HTML/text, surface a readable snippet
         const raw = await response.text()
         try {
@@ -214,6 +250,10 @@ export default function AdminNewsletter() {
           showToast(`Failed to send newsletter (${response.status}). ${raw.slice(0, 120)}...`, 'error')
           console.error('Non-JSON error response:', raw)
         }
+=======
+        const error = await response.json()
+        showToast(error.error || 'Failed to send newsletter', 'error')
+>>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
       }
     } catch (error: any) {
       showToast(error.message || 'Failed to send newsletter', 'error')
@@ -366,9 +406,15 @@ export default function AdminNewsletter() {
 
         {/* Newsletters List */}
         <div className="space-y-4">
+<<<<<<< HEAD
           <h2 className="text-2xl font-bold text-white mb-6">All Newsletters ({displayNewsletters.length})</h2>
           
           {displayNewsletters.map(newsletter => (
+=======
+          <h2 className="text-2xl font-bold text-white mb-6">All Newsletters ({newsletters.length})</h2>
+          
+          {newsletters.map(newsletter => (
+>>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
             <div key={newsletter.id} className="bg-gray-800 rounded-lg p-6 border border-gray-700">
               <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
                 <div className="flex-1">

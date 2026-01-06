@@ -38,7 +38,10 @@ export default function AdminMeetingsPage() {
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
   const [filterFormat, setFilterFormat] = useState<string>('ALL')
+<<<<<<< HEAD
   const displayMeetings = Array.isArray(filteredMeetings) ? filteredMeetings : []
+=======
+>>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
   const [showCreateForm, setShowCreateForm] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [expandedRsvps, setExpandedRsvps] = useState<string | null>(null)
@@ -101,6 +104,7 @@ export default function AdminMeetingsPage() {
       const response = await fetch('/api/admin/meetings', { cache: 'no-store' })
       if (!response.ok) throw new Error('Failed to fetch meetings')
       const data = await response.json()
+<<<<<<< HEAD
       // Handle possible nested successResponse shapes
       const items = Array.isArray(data)
         ? data
@@ -109,6 +113,9 @@ export default function AdminMeetingsPage() {
           : Array.isArray(data?.data?.data)
             ? data.data.data
             : (data.meetings || [])
+=======
+      const items = Array.isArray(data) ? data : (data.data || data.meetings || [])
+>>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
       setMeetings(items)
     } catch (err) {
       console.error(err)
@@ -125,8 +132,13 @@ export default function AdminMeetingsPage() {
     setCreateError('')
     setCreateSuccess(false)
 
+<<<<<<< HEAD
     if (!formData.title || !formData.description || !formData.startTime || !formData.endTime) {
       setCreateError('Title, description, start time, and end time are required')
+=======
+    if (!formData.title || !formData.startTime) {
+      setCreateError('Title and start time are required')
+>>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
       return
     }
 
@@ -134,6 +146,7 @@ export default function AdminMeetingsPage() {
       const method = editingId ? 'PATCH' : 'POST'
       const url = editingId ? `/api/admin/meetings/${editingId}` : '/api/admin/meetings'
 
+<<<<<<< HEAD
       // Convert startTime and endTime to ISO datetime strings
       const startDateTime = new Date(formData.startTime).toISOString()
       const endDateTime = new Date(formData.endTime).toISOString()
@@ -143,11 +156,14 @@ export default function AdminMeetingsPage() {
         return
       }
 
+=======
+>>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
       const response = await fetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           title: formData.title,
+<<<<<<< HEAD
           description: formData.description || 'No description',
           program: 'MindBodySoul IOP',
           startTime: startDateTime,
@@ -155,6 +171,14 @@ export default function AdminMeetingsPage() {
           format: formData.format,
           location: formData.location || '',
           link: formData.link || ''
+=======
+          description: formData.description,
+          startTime: formData.startTime,
+          endTime: formData.endTime,
+          format: formData.format,
+          location: formData.location,
+          link: formData.link
+>>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
         })
       })
 
@@ -427,7 +451,11 @@ export default function AdminMeetingsPage() {
               <p className="text-gray-600">No meetings found</p>
             </div>
           ) : (
+<<<<<<< HEAD
             displayMeetings.map((meeting, index) => (
+=======
+            filteredMeetings.map((meeting, index) => (
+>>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
               <div key={meeting.id} className="bg-white rounded-lg border border-gray-200 shadow-sm p-4 hover:shadow-md transition-smooth animate-fade-in" style={{animationDelay: `${index * 50}ms`}}>
                 <div className="flex justify-between items-start gap-4">
                   <div className="flex-1">

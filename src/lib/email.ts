@@ -1,8 +1,12 @@
 import { Resend } from 'resend'
 import { db } from './db'
 
+<<<<<<< HEAD
 // Initialize Resend only if API key is provided
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null
+=======
+const resend = new Resend(process.env.RESEND_API_KEY)
+>>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
 
 export async function sendEmail({
   to,
@@ -16,11 +20,14 @@ export async function sendEmail({
   from?: string
 }) {
   try {
+<<<<<<< HEAD
     if (!resend) {
       console.warn('RESEND_API_KEY not configured - email not sent:', { to, subject })
       return { error: 'Email service not configured' }
     }
 
+=======
+>>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
     return await resend.emails.send({
       from,
       to,

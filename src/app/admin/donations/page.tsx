@@ -75,10 +75,16 @@ export default function AdminDonations() {
       const response = await fetch('/api/admin/donations')
       if (response.ok) {
         const data = await response.json()
+<<<<<<< HEAD
         const payload = (data && data.data) ? data.data : data
         setDonations(payload.donations || payload.items || [])
         setStats(payload.stats || null)
         setMonthlyData(payload.monthlyDonations || null)
+=======
+        setDonations(data.donations)
+        setStats(data.stats)
+        setMonthlyData(data.monthlyDonations)
+>>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
       } else if (response.status === 403) {
         router.push('/dashboard')
       }
@@ -258,11 +264,16 @@ export default function AdminDonations() {
         <div className="mb-8 bg-slate-800/50 border border-slate-700 rounded-xl p-6 backdrop-blur-sm animate-slide-up">
           <div className="flex flex-col gap-4">
             <div className="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-lg px-4 py-2">
+<<<<<<< HEAD
               <label htmlFor="donations-search" className="sr-only">Search donations</label>
               <Search className="w-5 h-5 text-slate-500" />
               <input
                 id="donations-search"
                 name="donationsSearch"
+=======
+              <Search className="w-5 h-5 text-slate-500" />
+              <input
+>>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
                 type="text"
                 placeholder="Search by name or email..."
                 value={searchTerm}
@@ -274,10 +285,14 @@ export default function AdminDonations() {
             <div className="flex flex-col md:flex-row gap-4">
               <div className="flex items-center gap-2">
                 <Filter className="w-5 h-5 text-slate-500" />
+<<<<<<< HEAD
                 <label htmlFor="donations-status" className="sr-only">Status</label>
                 <select
                   id="donations-status"
                   name="donationsStatus"
+=======
+                <select
+>>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
                   value={filterStatus}
                   onChange={(e) => setFilterStatus(e.target.value)}
                   className="bg-slate-900 border border-slate-700 text-white rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-blue-500 transition-colors"
@@ -289,10 +304,14 @@ export default function AdminDonations() {
                 </select>
               </div>
 
+<<<<<<< HEAD
               <label htmlFor="donations-frequency" className="sr-only">Frequency</label>
               <select
                 id="donations-frequency"
                 name="donationsFrequency"
+=======
+              <select
+>>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
                 value={filterFrequency}
                 onChange={(e) => setFilterFrequency(e.target.value)}
                 className="bg-slate-900 border border-slate-700 text-white rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-blue-500 transition-colors"
