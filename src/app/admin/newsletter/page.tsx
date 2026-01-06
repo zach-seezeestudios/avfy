@@ -33,6 +33,7 @@ export default function AdminNewsletter() {
   const [editing, setEditing] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
   const [sending, setSending] = useState<string | null>(null)
+  const displayNewsletters = Array.isArray(newsletters) ? newsletters : []
   const [formData, setFormData] = useState({
     title: '',
     content: '',
@@ -60,9 +61,15 @@ export default function AdminNewsletter() {
       const response = await fetch('/api/admin/newsletter', { cache: 'no-store' })
       if (response.ok) {
         const data = await response.json()
-        // Handle new hardened API response format { success: true, data: [...], pagination: {...} }
-        const newsletters = Array.isArray(data) ? data : (data.data || [])
-        setNewsletters(newsletters)
+        // Handle potential nested successResponse shapes
+        const items = Array.isArray(data)
+          ? data
+          : Array.isArray(data?.data)
+            ? data.data
+            : Array.isArray(data?.data?.data)
+              ? data.data.data
+              : (Array.isArray((data as any)?.items) ? (data as any).items : (Array.isArray((data as any)?.newsletters) ? (data as any).newsletters : []))
+        setNewsletters(items)
       } else if (response.status === 401) {
         // Unauthorized - redirect to login
         router.push('/login')
@@ -327,9 +334,9 @@ export default function AdminNewsletter() {
 
         {/* Newsletters List */}
         <div className="space-y-4">
-          <h2 className="text-2xl font-bold text-white mb-6">All Newsletters ({newsletters.length})</h2>
+          <h2 className="text-2xl font-bold text-white mb-6">All Newsletters ({displayNewsletters.length})</h2>
           
-          {newsletters.map(newsletter => (
+          {displayNewsletters.map(newsletter => (
             <div key={newsletter.id} className="bg-gray-800 rounded-lg p-6 border border-gray-700">
               <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
                 <div className="flex-1">

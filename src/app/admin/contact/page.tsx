@@ -22,6 +22,7 @@ export default function AdminContactPage() {
   const [inquiries, setInquiries] = useState<ContactInquiry[]>([])
   const [loading, setLoading] = useState(true)
   const [filter, setFilter] = useState<string>('all')
+  const safeInquiries = Array.isArray(inquiries) ? inquiries : []
 
   useEffect(() => {
     fetchInquiries()
@@ -35,7 +36,13 @@ export default function AdminContactPage() {
       const res = await fetch('/api/admin/contact', { cache: 'no-store' })
       if (res.ok) {
         const data = await res.json()
-        const items = Array.isArray(data) ? data : (data.data || data.inquiries || [])
+        const items = Array.isArray(data)
+          ? data
+          : Array.isArray((data as any)?.data)
+            ? (data as any).data
+            : Array.isArray((data as any)?.data?.data)
+              ? (data as any).data.data
+              : (Array.isArray((data as any)?.inquiries) ? (data as any).inquiries : [])
         setInquiries(items)
       }
     } catch (error) {
@@ -65,15 +72,15 @@ export default function AdminContactPage() {
   }
 
   const filteredInquiries = filter === 'all'
-    ? inquiries
-    : inquiries.filter(inq => inq.status === filter)
+    ? safeInquiries
+    : safeInquiries.filter(inq => inq.status === filter)
 
   const statusCounts = {
-    all: inquiries.length,
-    NEW: inquiries.filter(i => i.status === 'NEW').length,
-    IN_PROGRESS: inquiries.filter(i => i.status === 'IN_PROGRESS').length,
-    RESPONDED: inquiries.filter(i => i.status === 'RESPONDED').length,
-    RESOLVED: inquiries.filter(i => i.status === 'RESOLVED').length
+    all: safeInquiries.length,
+    NEW: safeInquiries.filter(i => i.status === 'NEW').length,
+    IN_PROGRESS: safeInquiries.filter(i => i.status === 'IN_PROGRESS').length,
+    RESPONDED: safeInquiries.filter(i => i.status === 'RESPONDED').length,
+    RESOLVED: safeInquiries.filter(i => i.status === 'RESOLVED').length
   }
 
   const getStatusIcon = (status: ContactInquiry['status']) => {

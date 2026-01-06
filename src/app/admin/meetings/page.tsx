@@ -100,7 +100,14 @@ export default function AdminMeetingsPage() {
       const response = await fetch('/api/admin/meetings', { cache: 'no-store' })
       if (!response.ok) throw new Error('Failed to fetch meetings')
       const data = await response.json()
-      const items = Array.isArray(data) ? data : (data.data || data.meetings || [])
+      // Handle potential nested successResponse shapes
+      const items = Array.isArray(data)
+        ? data
+        : Array.isArray((data as any)?.data)
+          ? (data as any).data
+          : Array.isArray((data as any)?.data?.data)
+            ? (data as any).data.data
+            : (Array.isArray((data as any)?.meetings) ? (data as any).meetings : [])
       setMeetings(items)
     } catch (err) {
       console.error(err)
@@ -443,11 +450,11 @@ export default function AdminMeetingsPage() {
                     </div>
 
                     {/* Expanded RSVP List */}
-                    {expandedRsvps === meeting.id && meeting.rsvps && meeting.rsvps.length > 0 && (
+                      {expandedRsvps === meeting.id && (Array.isArray(meeting.rsvps) ? meeting.rsvps : []).length > 0 && (
                       <div className="mt-4 pt-4 border-t border-gray-200 space-y-2 animate-slide-down">
                         <h4 className="font-semibold text-gray-700 text-sm">RSVPs:</h4>
                         <ul className="space-y-1">
-                          {meeting.rsvps.map((rsvp) => (
+                            {(Array.isArray(meeting.rsvps) ? meeting.rsvps : []).map((rsvp) => (
                             <li key={rsvp.id} className="text-sm text-gray-600 flex items-center gap-2">
                               <div className="w-1.5 h-1.5 rounded-full bg-brand-green" />
                               <span className="font-medium">{rsvp.user.name || 'Unknown'}</span>
