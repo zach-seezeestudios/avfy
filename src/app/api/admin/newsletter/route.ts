@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { revalidatePath } from 'next/cache'
 import { db as prisma } from '@/lib/db'
-import { requireAdminAuth, errorResponse, validationErrorResponse, successResponse } from '@/lib/apiAuth'
+import { requireAdminAuth, requireAdminOrStaffAuth, errorResponse, validationErrorResponse, successResponse } from '@/lib/apiAuth'
 import { NewsletterSchema, validateRequest, getValidationErrors } from '@/lib/validation'
 import { handleApiError, generateRequestId, logApiRequest } from '@/lib/apiErrors'
 import { ZodError } from 'zod'
@@ -12,7 +12,7 @@ import { ZodError } from 'zod'
  * Fetch all newsletters with pagination
  * 
  * PHASE 1 HARDENING:
- * - Requires admin authentication
+ * - Requires admin or staff authentication
  * - Returns paginated results (limit 50)
  * - No PII exposed
  */
@@ -21,8 +21,8 @@ export async function GET(req: NextRequest) {
   const startTime = Date.now()
 
   try {
-    // Require admin authentication
-    const session = await requireAdminAuth(req)
+    // Require admin or staff authentication
+    const session = await requireAdminOrStaffAuth(req)
     if (!session) {
       return errorResponse('Unauthorized', 'UNAUTHORIZED', 401)
     }

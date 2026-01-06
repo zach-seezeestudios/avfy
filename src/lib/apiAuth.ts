@@ -1,6 +1,6 @@
 import { NextResponse, NextRequest } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/app/api/auth/[...nextauth]/route'
+import { authOptions } from '@/lib/auth'
 
 /**
  * PHASE 1 API AUTHENTICATION & AUTHORIZATION
@@ -72,6 +72,31 @@ export async function requireAdminAuth(req: NextRequest) {
   const userRole = (session.user as any)?.role
 
   if (!hasRole(userRole, ADMIN_ONLY)) {
+    return null
+  }
+
+  return session
+}
+
+/**
+ * Verify request is from authenticated admin or staff user
+ * 
+ * Usage in API routes:
+ * const session = await requireAdminOrStaffAuth(req)
+ * 
+ * @returns Session object if authorized
+ * @throws If not authenticated or not admin/staff
+ */
+export async function requireAdminOrStaffAuth(req: NextRequest) {
+  const session = await getSession()
+
+  if (!session || !session.user) {
+    return null
+  }
+
+  const userRole = (session.user as any)?.role
+
+  if (!hasRole(userRole, ADMIN_STAFF)) {
     return null
   }
 
