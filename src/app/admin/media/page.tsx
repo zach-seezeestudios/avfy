@@ -69,7 +69,8 @@ export default function MediaLibrary() {
         throw new Error(error.error || 'Failed to fetch media')
       }
       const data = await response.json()
-      setMediaItems(data)
+      const items = Array.isArray(data) ? data : (data.data || data.items || [])
+      setMediaItems(items)
     } catch (error: any) {
       if (loading) {
         showToast(error.message || 'Failed to load media', 'error')
@@ -295,13 +296,17 @@ export default function MediaLibrary() {
           {/* Search and Filter Bar */}
           <div className="mt-4 flex flex-col sm:flex-row gap-3">
             <div className="flex-1 relative">
+              <label htmlFor="media-search" className="sr-only">Search media</label>
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
               <input
+                id="media-search"
+                name="mediaSearch"
                 type="text"
                 placeholder="Search by filename or tags..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-purple focus:border-transparent"
+                aria-label="Search media"
               />
             </div>
             <div className="flex items-center gap-2">

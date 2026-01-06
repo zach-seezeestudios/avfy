@@ -100,7 +100,8 @@ export default function AdminMeetingsPage() {
       const response = await fetch('/api/admin/meetings', { cache: 'no-store' })
       if (!response.ok) throw new Error('Failed to fetch meetings')
       const data = await response.json()
-      setMeetings(data.meetings || data)
+      const items = Array.isArray(data) ? data : (data.data || data.meetings || [])
+      setMeetings(items)
     } catch (err) {
       console.error(err)
       if (loading) {

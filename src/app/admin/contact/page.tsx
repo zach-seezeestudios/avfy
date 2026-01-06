@@ -35,7 +35,8 @@ export default function AdminContactPage() {
       const res = await fetch('/api/admin/contact', { cache: 'no-store' })
       if (res.ok) {
         const data = await res.json()
-        setInquiries(data.inquiries)
+        const items = Array.isArray(data) ? data : (data.data || data.inquiries || [])
+        setInquiries(items)
       }
     } catch (error) {
       console.error('Failed to fetch inquiries:', error)

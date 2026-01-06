@@ -23,7 +23,14 @@ export default function SocialStatsAdmin() {
         const response = await fetch('/api/admin/social-stats')
         if (response.ok) {
           const data = await response.json()
-          setStats(data)
+          // Handle new hardened API response format { success: true, data: {...} }
+          const statsData = data.data || data
+          setStats(statsData)
+        } else if (response.status === 401) {
+          // Unauthorized - user needs to login
+          console.error('Unauthorized - please login')
+        } else {
+          console.error('Failed to fetch stats:', response.statusText)
         }
       } catch (error) {
         console.error('Failed to fetch stats:', error)
@@ -60,8 +67,12 @@ export default function SocialStatsAdmin() {
         const refreshResponse = await fetch('/api/admin/social-stats')
         if (refreshResponse.ok) {
           const refreshedData = await refreshResponse.json()
-          setStats(refreshedData)
+          // Handle new hardened API response format { success: true, data: {...} }
+          const statsData = refreshedData.data || refreshedData
+          setStats(statsData)
         }
+      } else if (response.status === 401) {
+        alert('Session expired. Please log in again.')
       } else {
         const errorMessage = data.details 
           ? `${data.error}: ${Array.isArray(data.details) ? data.details.join(', ') : data.details}`
@@ -112,7 +123,7 @@ export default function SocialStatsAdmin() {
                   </label>
                   <input
                     id={`social-stats-${platform.key}`}
-                    name={platform.key}
+                    name={`social-stats-${platform.key}`}
                     type="number"
                     value={stats[platform.key as keyof typeof stats]}
                     onChange={(e) => handleChange(platform.key, e.target.value)}
