@@ -2,6 +2,11 @@ import { NextRequest, NextResponse } from "next/server"
 import { db } from "@/lib/db"
 import { sendDonationConfirmationEmail } from "@/lib/email"
 import { v4 as uuidv4 } from "uuid"
+import { DonationSchema, validateRequest, getValidationErrors } from '@/lib/validation'
+import { handleApiError, generateRequestId, logApiRequest } from '@/lib/apiErrors'
+import { checkRateLimit } from '@/lib/rateLimit'
+import { ZodError } from 'zod'
+import { rateLimitResponse, errorResponse } from '@/lib/apiAuth'
 
 // Get Square API base URL
 function getSquareBaseUrl() {
@@ -10,19 +15,12 @@ function getSquareBaseUrl() {
     : "https://connect.squareupsandbox.com"
 }
 
-// Simple email validation
-function isValidEmail(email: string): boolean {
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-  return emailRegex.test(email)
-}
-
 // Get Square Location ID from environment
 function getSquareLocationId() {
   const locationId = process.env.SQUARE_LOCATION_ID
   if (!locationId) {
-    throw new Error("SQUARE_LOCATION_ID environment variable is required. Please set it in Vercel.")
+    throw new Error("SQUARE_LOCATION_ID environment variable is required")
   }
-  console.log("Square: Using location ID:", locationId)
   return locationId
 }
 
@@ -39,64 +37,77 @@ function getNextRenewalDate(startDate: Date, frequency: string): Date {
   return next
 }
 
+/**
+ * POST /api/donate/square
+ * 
+ * Create donation and generate Square payment link
+ * 
+ * PHASE 1 HARDENING:
+ * - NO authentication required (public endpoint)
+ * - Rate limited: 5 per IP per hour
+ * - Validates all inputs with Zod
+ * - No PII in error messages
+ * - No Square API details in responses
+ */
 export async function POST(request: NextRequest) {
+  const requestId = generateRequestId()
+  const startTime = Date.now()
+
   try {
-    console.log("Square: Donation request received")
+    // Get client IP for rate limiting
+    const ip = request.headers.get('x-forwarded-for') || 
+               request.headers.get('x-real-ip') || 
+               'unknown'
 
-    const { amount, frequency, email, name } = await request.json()
-    console.log("Square: Request params:", { amount, frequency, email, name })
+    // Check rate limit (5 donations per IP per hour)
+    const rateLimitKey = `donate:${ip}`
+    const rateLimit = checkRateLimit(rateLimitKey, 5, 3600)
 
-    if (!amount || !frequency) {
-      console.error("Square: Missing amount or frequency")
-      return NextResponse.json(
-        { error: "Amount and frequency required" },
-        { status: 400 }
-      )
+    if (!rateLimit.allowed) {
+      logApiRequest({
+        timestamp: new Date(),
+        method: 'POST',
+        path: '/api/donate/square',
+        userId: undefined,
+        statusCode: 429,
+        duration: Date.now() - startTime,
+        requestId,
+        error: 'RATE_LIMIT_EXCEEDED'
+      })
+      return rateLimitResponse(rateLimit.retryAfter || 60)
     }
 
-    if (!email || !name) {
-      console.error("Square: Missing email or name")
-      return NextResponse.json(
-        { error: "Email and name required" },
-        { status: 400 }
-      )
+    // Validate request body with Zod
+    let validatedData
+    try {
+      validatedData = await validateRequest(request, DonationSchema)
+    } catch (error) {
+      if (error instanceof ZodError) {
+        const errors = getValidationErrors(error)
+        logApiRequest({
+          timestamp: new Date(),
+          method: 'POST',
+          path: '/api/donate/square',
+          userId: undefined,
+          statusCode: 400,
+          duration: Date.now() - startTime,
+          requestId,
+          error: 'VALIDATION_ERROR'
+        })
+        return NextResponse.json(
+          {
+            success: false,
+            error: 'Invalid donation data',
+            code: 'VALIDATION_ERROR',
+            details: errors
+          },
+          { status: 400 }
+        )
+      }
+      throw error
     }
 
-    // Validate email format
-    if (!isValidEmail(email)) {
-      console.error("Square: Invalid email format:", email)
-      return NextResponse.json(
-        { error: "Please enter a valid email address" },
-        { status: 400 }
-      )
-    }
-
-    // Validate name
-    if (typeof name !== 'string' || name.trim().length < 2) {
-      console.error("Square: Invalid name")
-      return NextResponse.json(
-        { error: "Please enter a valid name" },
-        { status: 400 }
-      )
-    }
-
-    // Validate amount
-    if (amount < 1 || amount > 1000000) {
-      console.error("Square: Invalid amount:", amount)
-      return NextResponse.json(
-        { error: "Amount must be between $1 and $1,000,000" },
-        { status: 400 }
-      )
-    }
-
-    // Validate frequency
-    if (!["ONE_TIME", "MONTHLY", "YEARLY"].includes(frequency)) {
-      console.error("Square: Invalid frequency:", frequency)
-      return NextResponse.json(
-        { error: "Frequency must be ONE_TIME, MONTHLY, or YEARLY" },
-        { status: 400 }
-      )
-    }
+    const { amount, frequency, email, name } = validatedData
 
     // Amount in cents
     const amountInCents = Math.round(amount * 100)
@@ -106,184 +117,188 @@ export async function POST(request: NextRequest) {
     const now = new Date()
     const nextRenewalDate = frequency !== "ONE_TIME" ? getNextRenewalDate(now, frequency) : null
     
+    // Save donation record to database first (PENDING status)
+    const donation = await db.donation.create({
+      data: {
+        amount,
+        frequency: frequency as "ONE_TIME" | "MONTHLY" | "YEARLY",
+        email,
+        name,
+        status: "PENDING",
+        squarePaymentId: donationSessionId,
+        nextRenewalDate: nextRenewalDate,
+        recurringStartDate: frequency !== "ONE_TIME" ? now : null,
+        renewalSchedule: "anniversary"
+      }
+    })
+
+    // Create Square Payment Link via HTTP API
     try {
-      console.log("Square: Creating donation record for", { amount, frequency, email, name })
-      
-      // Save donation record to database first
-      const donation = await db.donation.create({
-        data: {
-          amount,
-          frequency: frequency as "ONE_TIME" | "MONTHLY" | "YEARLY",
-          email,
-          name,
-          status: "PENDING",
-          squarePaymentId: donationSessionId,
-          nextRenewalDate: nextRenewalDate,
-          recurringStartDate: frequency !== "ONE_TIME" ? now : null,
-          renewalSchedule: "anniversary"
+      // Get location ID
+      const locationId = getSquareLocationId()
+
+      // First create an order
+      const orderBody = {
+        idempotencyKey: donationSessionId,
+        order: {
+          locationId: locationId,
+          lineItems: [
+            {
+              name: `A Vision For You Recovery - ${frequency === "ONE_TIME" ? "One-Time" : frequency === "MONTHLY" ? "Monthly" : "Annual"} Donation`,
+              quantity: "1",
+              catalogObjectId: undefined,
+              basePriceMoney: {
+                amount: amountInCents,
+                currency: "USD"
+              },
+              grossSalesMoney: {
+                amount: amountInCents,
+                currency: "USD"
+              },
+              totalTaxMoney: {
+                amount: 0,
+                currency: "USD"
+              },
+              totalDiscountMoney: {
+                amount: 0,
+                currency: "USD"
+              },
+              totalMoney: {
+                amount: amountInCents,
+                currency: "USD"
+              }
+            }
+          ]
         }
+      }
+
+      const orderResponse = await fetch(`${getSquareBaseUrl()}/v2/orders`, {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${process.env.SQUARE_ACCESS_TOKEN}`,
+          "Content-Type": "application/json",
+          "Square-Version": "2024-12-18"
+        },
+        body: JSON.stringify(orderBody)
       })
 
-      console.log("Square: Saved donation record:", donation.id)
-
-      // Create Square Payment Link via HTTP API
-      try {
-        console.log("Square: Creating payment link for", { frequency, amount: amountInCents })
-
-        // Get location ID
-        const locationId = getSquareLocationId()
-        console.log("Square: Location ID retrieved:", locationId)
-
-        // First create an order
-        const orderBody = {
-          idempotencyKey: donationSessionId,
-          order: {
-            locationId: locationId,
-            lineItems: [
-              {
-                name: `A Vision For You Recovery - ${frequency === "ONE_TIME" ? "One-Time" : frequency === "MONTHLY" ? "Monthly" : "Annual"} Donation`,
-                quantity: "1",
-                catalogObjectId: undefined,
-                basePriceMoney: {
-                  amount: amountInCents,
-                  currency: "USD"
-                },
-                grossSalesMoney: {
-                  amount: amountInCents,
-                  currency: "USD"
-                },
-                totalTaxMoney: {
-                  amount: 0,
-                  currency: "USD"
-                },
-                totalDiscountMoney: {
-                  amount: 0,
-                  currency: "USD"
-                },
-                totalMoney: {
-                  amount: amountInCents,
-                  currency: "USD"
-                }
-              }
-            ]
-          }
-        }
-
-        console.log("Square: Order body being sent:", JSON.stringify(orderBody, null, 2))
-
-        const orderResponse = await fetch(`${getSquareBaseUrl()}/v2/orders`, {
-          method: "POST",
-          headers: {
-            "Authorization": `Bearer ${process.env.SQUARE_ACCESS_TOKEN}`,
-            "Content-Type": "application/json",
-            "Square-Version": "2024-12-18"
-          },
-          body: JSON.stringify(orderBody)
-        })
-
-        console.log("Square: Order API response status:", orderResponse.status)
-
-        if (!orderResponse.ok) {
-          const errorData = await orderResponse.json()
-          console.log("Square: Order API error details:", JSON.stringify(errorData, null, 2))
-          throw new Error(`Failed to create order: ${orderResponse.status} - ${JSON.stringify(errorData)}`)
-        }
-
-        const orderData = await orderResponse.json()
-        const orderId = orderData.order.id
-
-        // Now create a checkout link from the order
-        const checkoutBody = {
-          idempotencyKey: `${donationSessionId}-checkout`,
-          order: {
-            id: orderId
-          },
-          redirectUrl: `${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/donation/confirm?id=${donation.id}&amount=${amount}`,
-          askForShippingAddress: false
-        }
-
-        const response = await fetch(`${getSquareBaseUrl()}/v2/checkouts`, {
-          method: "POST",
-          headers: {
-            "Authorization": `Bearer ${process.env.SQUARE_ACCESS_TOKEN}`,
-            "Content-Type": "application/json",
-            "Square-Version": "2024-12-18"
-          },
-          body: JSON.stringify(checkoutBody)
-        })
-
-        if (!response.ok) {
-          const errorData = await response.json()
-          throw new Error(`Square API error: ${response.status} - ${JSON.stringify(errorData)}`)
-        }
-
-        const checkout = await response.json()
-
-        console.log("Square: Checkout created successfully:", checkout.checkout?.checkout_page_url)
-
-        if (!checkout.checkout?.checkout_page_url) {
-          throw new Error("Checkout URL not returned from Square")
-        }
-
-        // Send confirmation email
-        console.log("Square: Attempting to send confirmation email to:", email)
-        try {
-          const emailSent = await sendDonationConfirmationEmail(
-            donation.id,
-            email,
-            name,
-            amount,
-            frequency as "ONE_TIME" | "MONTHLY" | "YEARLY"
-          )
-          if (emailSent) {
-            console.log("Square: ✅ Confirmation email sent successfully to", email)
-          } else {
-            console.log("Square: ⚠️ Email function returned false for", email)
-          }
-        } catch (emailError) {
-          console.error("Square: ❌ Failed to send email, but donation saved:", emailError)
-          // Don't fail the donation if email fails
-        }
-
-        // Return the checkout URL
-        return NextResponse.json(
-          {
-            url: checkout.checkout.checkout_page_url,
-            donationId: donation.id,
-            success: true,
-            isRecurring: frequency !== "ONE_TIME",
-            nextRenewalDate: nextRenewalDate
-          },
-          { status: 200 }
-        )
-      } catch (squareError: any) {
-        console.error("Square: Payment link creation failed:", squareError)
-        
-        // Check if it's a credentials issue
-        if (squareError.message?.includes('401') || squareError.message?.includes('Unauthorized')) {
-          return NextResponse.json(
-            { error: "Square credentials invalid. Please check your Square setup." },
-            { status: 500 }
-          )
-        }
-
-        return NextResponse.json(
-          { error: `Failed to create payment link: ${squareError.message}` },
-          { status: 500 }
-        )
+      if (!orderResponse.ok) {
+        const errorData = await orderResponse.json()
+        throw new Error(`Failed to create order: ${orderResponse.status}`)
       }
-    } catch (dbError) {
-      console.error("Square: Database error:", dbError)
+
+      const orderData = await orderResponse.json()
+      const orderId = orderData.order.id
+
+      // Now create a checkout link from the order
+      const checkoutBody = {
+        idempotencyKey: `${donationSessionId}-checkout`,
+        order: {
+          id: orderId
+        },
+        redirectUrl: `${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/donation/confirm?id=${donation.id}&amount=${amount}`,
+        askForShippingAddress: false
+      }
+
+      const response = await fetch(`${getSquareBaseUrl()}/v2/checkouts`, {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${process.env.SQUARE_ACCESS_TOKEN}`,
+          "Content-Type": "application/json",
+          "Square-Version": "2024-12-18"
+        },
+        body: JSON.stringify(checkoutBody)
+      })
+
+      if (!response.ok) {
+        const errorData = await response.json()
+        throw new Error(`Square API error: ${response.status}`)
+      }
+
+      const checkout = await response.json()
+
+      if (!checkout.checkout?.checkout_page_url) {
+        throw new Error("Checkout URL not returned from Square")
+      }
+
+      // Send confirmation email (non-blocking)
+      try {
+        await sendDonationConfirmationEmail(
+          donation.id,
+          email,
+          name,
+          amount,
+          frequency as "ONE_TIME" | "MONTHLY" | "YEARLY"
+        )
+      } catch (emailError) {
+        // Log but don't fail - donation was already saved
+        console.error("Email send failed for donation:", donation.id)
+      }
+
+      logApiRequest({
+        timestamp: new Date(),
+        method: 'POST',
+        path: '/api/donate/square',
+        userId: undefined,
+        statusCode: 200,
+        duration: Date.now() - startTime,
+        requestId
+      })
+
+      // Return ONLY necessary data - no Square internals
       return NextResponse.json(
-        { error: "Failed to save donation. Please try again." },
+        {
+          success: true,
+          url: checkout.checkout.checkout_page_url,
+          donationId: donation.id,
+          isRecurring: frequency !== "ONE_TIME"
+        },
+        { status: 200 }
+      )
+    } catch (squareError: any) {
+      const errorInfo = handleApiError(squareError, 'donate/square', requestId, undefined)
+
+      logApiRequest({
+        timestamp: new Date(),
+        method: 'POST',
+        path: '/api/donate/square',
+        userId: undefined,
+        statusCode: 500,
+        duration: Date.now() - startTime,
+        requestId,
+        error: 'SQUARE_ERROR'
+      })
+
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Failed to process donation',
+          code: 'PAYMENT_ERROR'
+        },
         { status: 500 }
       )
     }
   } catch (error: any) {
-    console.error("Square: Unexpected error:", error)
+    const errorInfo = handleApiError(error, 'donate/square', requestId, undefined)
+
+    logApiRequest({
+      timestamp: new Date(),
+      method: 'POST',
+      path: '/api/donate/square',
+      userId: undefined,
+      statusCode: errorInfo.statusCode,
+      duration: Date.now() - startTime,
+      requestId,
+      error: errorInfo.code
+    })
+
     return NextResponse.json(
-      { error: "An unexpected error occurred. Please try again." },
-      { status: 500 }
+      {
+        success: false,
+        error: errorInfo.message,
+        code: errorInfo.code
+      },
+      { status: errorInfo.statusCode }
     )
   }
 }

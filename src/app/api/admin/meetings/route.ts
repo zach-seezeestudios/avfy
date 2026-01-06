@@ -1,48 +1,60 @@
 import { db } from "@/lib/db"
 import { NextRequest, NextResponse } from "next/server"
-import { getServerSession } from "next-auth"
-import { authOptions } from "@/lib/auth"
+import { requireAdminAuth, errorResponse, validationErrorResponse, successResponse } from '@/lib/apiAuth'
+import { MeetingSchema, validateRequest, getValidationErrors } from '@/lib/validation'
+import { handleApiError, generateRequestId, logApiRequest } from '@/lib/apiErrors'
+import { ZodError } from 'zod'
 
+/**
+ * GET /api/admin/meetings
+ * 
+ * Fetch all meetings with RSVPs for admin view
+ * 
+ * PHASE 1 HARDENING:
+ * - Requires admin authentication
+ * - Returns paginated results (limit 100)
+ * - No sensitive user data exposed
+ */
 export async function GET(request: NextRequest) {
+  const requestId = generateRequestId()
+  const startTime = Date.now()
+
   try {
-    const session = await getServerSession(authOptions)
-
-    if (!session || !session.user?.email) {
-      return NextResponse.json(
-        { error: "Must be logged in" },
-        { status: 401 }
-      )
+    // Require admin authentication
+    const session = await requireAdminAuth(request)
+    if (!session) {
+      return errorResponse('Unauthorized', 'UNAUTHORIZED', 401)
     }
 
-    const user = await db.user.findUnique({
-      where: { email: session.user.email }
-    })
+    const userId = (session.user as any)?.id
 
-    if (user?.role !== "ADMIN" && user?.role !== "STAFF") {
-      return NextResponse.json(
-        { error: "Unauthorized - Admin access required" },
-        { status: 403 }
-      )
-    }
+    // Parse pagination parameters
+    const page = Math.max(1, parseInt(request.nextUrl.searchParams.get('page') || '1', 10))
+    const limit = Math.min(100, Math.max(1, parseInt(request.nextUrl.searchParams.get('limit') || '100', 10)))
+    const skip = (page - 1) * limit
 
     // Get all meetings with RSVPs for admin view
-    const meetings = await db.programSession.findMany({
-      include: {
-        program: true,
-        rsvps: {
-          include: {
-            user: { 
-              select: { 
-                id: true, 
-                email: true, 
-                name: true 
-              } 
+    const [meetings, total] = await Promise.all([
+      db.programSession.findMany({
+        include: {
+          program: true,
+          rsvps: {
+            include: {
+              user: { 
+                select: { 
+                  id: true, 
+                  name: true
+                } 
+              }
             }
           }
-        }
-      },
-      orderBy: { startDate: "asc" }
-    })
+        },
+        orderBy: { startDate: "asc" },
+        skip,
+        take: limit
+      }),
+      db.programSession.count()
+    ])
 
     // Format for frontend
     const formattedMeetings = meetings.map(meeting => ({
@@ -68,47 +80,97 @@ export async function GET(request: NextRequest) {
       }
     }))
 
-    return NextResponse.json({ meetings: formattedMeetings }, {
-      headers: { 'Cache-Control': 'no-store, max-age=0' }
+    logApiRequest({
+      timestamp: new Date(),
+      method: 'GET',
+      path: '/api/admin/meetings',
+      userId,
+      statusCode: 200,
+      duration: Date.now() - startTime,
+      requestId
+    })
+
+    return successResponse({
+      data: formattedMeetings,
+      pagination: {
+        page,
+        limit,
+        total,
+        pages: Math.ceil(total / limit)
+      }
     })
   } catch (error) {
-    console.error("Get admin meetings error:", error)
+    const userId = (await requireAdminAuth(request))?.user?.id as string | undefined
+    const errorInfo = handleApiError(error, 'admin/meetings', requestId, userId)
+
+    logApiRequest({
+      timestamp: new Date(),
+      method: 'GET',
+      path: '/api/admin/meetings',
+      userId,
+      statusCode: errorInfo.statusCode,
+      duration: Date.now() - startTime,
+      requestId,
+      error: errorInfo.code
+    })
+
     return NextResponse.json(
-      { error: "Failed to fetch meetings" },
-      { status: 500 }
+      {
+        success: false,
+        error: errorInfo.message,
+        code: errorInfo.code,
+        ...(errorInfo.details && { details: errorInfo.details })
+      },
+      { status: errorInfo.statusCode }
     )
   }
 }
 
+/**
+ * POST /api/admin/meetings
+ * 
+ * Create new meeting
+ * 
+ * PHASE 1 HARDENING:
+ * - Requires admin authentication
+ * - Validates all inputs with Zod
+ * - Validates date ordering (end after start)
+ * - Validates location/link based on format
+ * - No sensitive data in responses
+ */
 export async function POST(request: NextRequest) {
+  const requestId = generateRequestId()
+  const startTime = Date.now()
+
   try {
-    const session = await getServerSession(authOptions)
-
-    if (!session || !session.user?.email) {
-      return NextResponse.json(
-        { error: "Must be logged in" },
-        { status: 401 }
-      )
+    // Require admin authentication
+    const session = await requireAdminAuth(request)
+    if (!session) {
+      return errorResponse('Unauthorized', 'UNAUTHORIZED', 401)
     }
 
-    const user = await db.user.findUnique({
-      where: { email: session.user.email }
-    })
+    const userId = (session.user as any)?.id
 
-    if (user?.role !== "ADMIN" && user?.role !== "STAFF") {
-      return NextResponse.json(
-        { error: "Unauthorized - Admin access required" },
-        { status: 403 }
-      )
-    }
-
-    const { title, description, startTime, endTime, format, location, link } = await request.json()
-
-    if (!title || !startTime) {
-      return NextResponse.json(
-        { error: "Title and start time are required" },
-        { status: 400 }
-      )
+    // Validate request body with Zod
+    let validatedData
+    try {
+      validatedData = await validateRequest(request, MeetingSchema)
+    } catch (error) {
+      if (error instanceof ZodError) {
+        const errors = getValidationErrors(error)
+        logApiRequest({
+          timestamp: new Date(),
+          method: 'POST',
+          path: '/api/admin/meetings',
+          userId,
+          statusCode: 400,
+          duration: Date.now() - startTime,
+          requestId,
+          error: 'VALIDATION_ERROR'
+        })
+        return validationErrorResponse(errors)
+      }
+      throw error
     }
 
     // Create or get default program
@@ -127,16 +189,18 @@ export async function POST(request: NextRequest) {
       })
     }
 
+    // Create meeting
     const meeting = await db.programSession.create({
       data: {
-        title,
-        description: description || "",
+        title: validatedData.title,
+        description: validatedData.description || "",
         programId: program.id,
-        startDate: new Date(startTime),
-        endDate: new Date(endTime),
-        format,
-        location: format === "IN_PERSON" ? location : null,
-        link: format !== "IN_PERSON" ? link : null
+        startDate: validatedData.startTime,
+        endDate: validatedData.endTime,
+        format: validatedData.format,
+        location: validatedData.format === "IN_PERSON" ? validatedData.location : null,
+        link: validatedData.format !== "IN_PERSON" ? validatedData.link : null,
+        capacity: validatedData.capacity || null
       },
       include: {
         program: true,
@@ -145,7 +209,6 @@ export async function POST(request: NextRequest) {
             user: {
               select: {
                 id: true,
-                email: true,
                 name: true
               }
             }
@@ -154,15 +217,46 @@ export async function POST(request: NextRequest) {
       }
     })
 
+    logApiRequest({
+      timestamp: new Date(),
+      method: 'POST',
+      path: '/api/admin/meetings',
+      userId,
+      statusCode: 201,
+      duration: Date.now() - startTime,
+      requestId
+    })
+
     return NextResponse.json(
-      { success: true, meeting },
+      {
+        success: true,
+        data: meeting
+      },
       { status: 201 }
     )
   } catch (error) {
-    console.error("Create meeting error:", error)
+    const userId = (await requireAdminAuth(request))?.user?.id as string | undefined
+    const errorInfo = handleApiError(error, 'admin/meetings', requestId, userId)
+
+    logApiRequest({
+      timestamp: new Date(),
+      method: 'POST',
+      path: '/api/admin/meetings',
+      userId,
+      statusCode: errorInfo.statusCode,
+      duration: Date.now() - startTime,
+      requestId,
+      error: errorInfo.code
+    })
+
     return NextResponse.json(
-      { error: "Failed to create meeting" },
-      { status: 500 }
+      {
+        success: false,
+        error: errorInfo.message,
+        code: errorInfo.code,
+        ...(errorInfo.details && { details: errorInfo.details })
+      },
+      { status: errorInfo.statusCode }
     )
   }
 }

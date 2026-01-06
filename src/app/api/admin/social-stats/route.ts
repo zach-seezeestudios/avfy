@@ -1,64 +1,65 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getServerSession } from 'next-auth/next'
-import { authOptions } from '@/lib/auth'
-import { db } from '@/lib/db'
 import { revalidatePath } from 'next/cache'
+import { db } from '@/lib/db'
+import { requireAdminAuth, errorResponse, validationErrorResponse, successResponse } from '@/lib/apiAuth'
+import { SocialStatsSchema, validateRequest, getValidationErrors } from '@/lib/validation'
+import { handleApiError, generateRequestId, logApiRequest } from '@/lib/apiErrors'
+import { ZodError } from 'zod'
 
+/**
+ * POST /api/admin/social-stats
+ * 
+ * Update social media follower counts
+ * 
+ * PHASE 1 HARDENING:
+ * - Requires admin authentication
+ * - Validates all inputs with Zod
+ * - Stores as integers in database
+ * - Returns numbers (not strings)
+ * - No sensitive data in error messages
+ */
 export async function POST(request: NextRequest) {
+  const requestId = generateRequestId()
+  const startTime = Date.now()
+
   try {
-    // Check if user is authenticated and is admin
-    const session = await getServerSession(authOptions)
-    
-    if (!session?.user?.email) {
-      return NextResponse.json(
-        { error: 'Unauthorized' },
-        { status: 401 }
-      )
+    // Require admin authentication
+    const session = await requireAdminAuth(request)
+    if (!session) {
+      return errorResponse('Unauthorized', 'UNAUTHORIZED', 401)
     }
 
-    const user = await db.user.findUnique({
-      where: { email: session.user.email }
-    })
+    const userId = (session.user as any)?.id
 
-    if (!user || user.role !== 'ADMIN') {
-      return NextResponse.json(
-        { error: 'Admin access required' },
-        { status: 403 }
-      )
-    }
-
-    const body = await request.json()
-    const { facebook, instagram, twitter, linkedin, tiktok } = body
-
-    // Validate that all values are provided and are valid numbers
-    const values = { facebook, instagram, twitter, linkedin, tiktok }
-    const errors: string[] = []
-
-    for (const [platform, value] of Object.entries(values)) {
-      if (value === undefined || value === null || value === '') {
-        errors.push(`${platform} is required`)
-      } else {
-        const numValue = parseInt(String(value), 10)
-        if (isNaN(numValue) || numValue < 0) {
-          errors.push(`${platform} must be a valid positive number`)
-        }
+    // Validate request body with Zod
+    let validatedData
+    try {
+      validatedData = await validateRequest(request, SocialStatsSchema)
+    } catch (error) {
+      if (error instanceof ZodError) {
+        const errors = getValidationErrors(error)
+        logApiRequest({
+          timestamp: new Date(),
+          method: 'POST',
+          path: '/api/admin/social-stats',
+          userId,
+          statusCode: 400,
+          duration: Date.now() - startTime,
+          requestId,
+          error: 'VALIDATION_ERROR'
+        })
+        return validationErrorResponse(errors)
       }
+      throw error
     }
 
-    if (errors.length > 0) {
-      return NextResponse.json(
-        { error: 'Validation failed', details: errors },
-        { status: 400 }
-      )
-    }
-
-    // Store each platform's stats in the database
+    // Store each platform's stats in the database (as integers)
     const platforms = [
-      { platform: 'facebook', followers: parseInt(String(facebook), 10), url: 'https://www.facebook.com/avisionforyourecovery', handle: '@AVisionForYouRecovery' },
-      { platform: 'instagram', followers: parseInt(String(instagram), 10), url: 'https://www.instagram.com/avision_foryourecovery/', handle: '@avisionforyourecovery' },
-      { platform: 'twitter', followers: parseInt(String(twitter), 10), url: 'https://twitter.com/search?q=avisionforyourecovery', handle: '@AVFYRecovery' },
-      { platform: 'linkedin', followers: parseInt(String(linkedin), 10), url: 'https://www.linkedin.com/company/a-vision-for-you-inc-addiction-recovery-program/', handle: 'A Vision For You Recovery' },
-      { platform: 'tiktok', followers: parseInt(String(tiktok), 10), url: 'https://www.tiktok.com/@avisionforyourecovery?_r=1&_t=ZP-92h34Bcel0Y', handle: '@avisionforyourecovery' }
+      { platform: 'facebook', followers: validatedData.facebook, url: 'https://www.facebook.com/avisionforyourecovery', handle: '@AVisionForYouRecovery' },
+      { platform: 'instagram', followers: validatedData.instagram, url: 'https://www.instagram.com/avision_foryourecovery/', handle: '@avisionforyourecovery' },
+      { platform: 'twitter', followers: validatedData.twitter, url: 'https://twitter.com/search?q=avisionforyourecovery', handle: '@AVFYRecovery' },
+      { platform: 'linkedin', followers: validatedData.linkedin, url: 'https://www.linkedin.com/company/a-vision-for-you-inc-addiction-recovery-program/', handle: 'A Vision For You Recovery' },
+      { platform: 'tiktok', followers: validatedData.tiktok, url: 'https://www.tiktok.com/@avisionforyourecovery?_r=1&_t=ZP-92h34Bcel0Y', handle: '@avisionforyourecovery' }
     ]
 
     // Check if table exists, create it if not
@@ -110,22 +111,70 @@ export async function POST(request: NextRequest) {
     revalidatePath('/social')
     revalidatePath('/api/public/social-stats')
 
-    return NextResponse.json({
-      success: true,
-      message: 'Social stats updated successfully'
+    logApiRequest({
+      timestamp: new Date(),
+      method: 'POST',
+      path: '/api/admin/social-stats',
+      userId,
+      statusCode: 200,
+      duration: Date.now() - startTime,
+      requestId
+    })
+
+    return successResponse({
+      facebook: validatedData.facebook,
+      instagram: validatedData.instagram,
+      twitter: validatedData.twitter,
+      linkedin: validatedData.linkedin,
+      tiktok: validatedData.tiktok
     })
   } catch (error) {
-    console.error('Error updating social stats:', error)
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error'
+    const userId = (await requireAdminAuth(request))?.user?.id as string | undefined
+    const errorInfo = handleApiError(error, 'admin/social-stats', requestId, userId)
+    
+    logApiRequest({
+      timestamp: new Date(),
+      method: 'POST',
+      path: '/api/admin/social-stats',
+      userId,
+      statusCode: errorInfo.statusCode,
+      duration: Date.now() - startTime,
+      requestId,
+      error: errorInfo.code
+    })
+
     return NextResponse.json(
-      { error: 'Failed to update social stats', details: errorMessage },
-      { status: 500 }
+      {
+        success: false,
+        error: errorInfo.message,
+        code: errorInfo.code,
+        ...(errorInfo.details && { details: errorInfo.details })
+      },
+      { status: errorInfo.statusCode }
     )
   }
 }
 
+/**
+ * GET /api/admin/social-stats
+ * 
+ * Fetch current social media follower counts
+ * 
+ * Returns numbers (not strings) for type safety
+ */
 export async function GET(request: NextRequest) {
+  const requestId = generateRequestId()
+  const startTime = Date.now()
+
   try {
+    // Require admin authentication
+    const session = await requireAdminAuth(request)
+    if (!session) {
+      return errorResponse('Unauthorized', 'UNAUTHORIZED', 401)
+    }
+
+    const userId = (session.user as any)?.id
+
     // Fetch all social stats from database
     let stats
     try {
@@ -133,38 +182,83 @@ export async function GET(request: NextRequest) {
         orderBy: { platform: 'asc' }
       })
     } catch (error: any) {
-      // If table doesn't exist, return defaults
+      // If table doesn't exist, return hardcoded defaults
       if (error?.message?.includes('does not exist') || error?.code === '42P01') {
-        return NextResponse.json({
-          facebook: '869',
-          instagram: '112',
-          twitter: '70',
-          linkedin: '23',
-          tiktok: '41'
+        logApiRequest({
+          timestamp: new Date(),
+          method: 'GET',
+          path: '/api/admin/social-stats',
+          userId,
+          statusCode: 200,
+          duration: Date.now() - startTime,
+          requestId
+        })
+        
+        return successResponse({
+          facebook: 869,
+          instagram: 112,
+          twitter: 70,
+          linkedin: 23,
+          tiktok: 41
         })
       }
       throw error
     }
 
-    // Convert to object format for easier access
-    const statsObj = stats.reduce((acc, stat) => {
-      acc[stat.platform] = stat.followers.toString()
-      return acc
-    }, {} as Record<string, string>)
+    // Convert database records to response object with numbers (not strings)
+    const statsObj: Record<string, number> = {
+      facebook: 869,
+      instagram: 112,
+      twitter: 70,
+      linkedin: 23,
+      tiktok: 41
+    }
 
-    // Return with defaults if no data exists
-    return NextResponse.json({
-      facebook: statsObj.facebook || '869',
-      instagram: statsObj.instagram || '112',
-      twitter: statsObj.twitter || '70',
-      linkedin: statsObj.linkedin || '23',
-      tiktok: statsObj.tiktok || '41'
+    // Override with actual data from database if it exists
+    for (const stat of stats) {
+      statsObj[stat.platform] = stat.followers
+    }
+
+    logApiRequest({
+      timestamp: new Date(),
+      method: 'GET',
+      path: '/api/admin/social-stats',
+      userId,
+      statusCode: 200,
+      duration: Date.now() - startTime,
+      requestId
+    })
+
+    return successResponse({
+      facebook: statsObj.facebook,
+      instagram: statsObj.instagram,
+      twitter: statsObj.twitter,
+      linkedin: statsObj.linkedin,
+      tiktok: statsObj.tiktok
     })
   } catch (error) {
-    console.error('Error fetching social stats:', error)
+    const userId = (await requireAdminAuth(request))?.user?.id as string | undefined
+    const errorInfo = handleApiError(error, 'admin/social-stats', requestId, userId)
+
+    logApiRequest({
+      timestamp: new Date(),
+      method: 'GET',
+      path: '/api/admin/social-stats',
+      userId,
+      statusCode: errorInfo.statusCode,
+      duration: Date.now() - startTime,
+      requestId,
+      error: errorInfo.code
+    })
+
     return NextResponse.json(
-      { error: 'Failed to fetch social stats' },
-      { status: 500 }
+      {
+        success: false,
+        error: errorInfo.message,
+        code: errorInfo.code,
+        ...(errorInfo.details && { details: errorInfo.details })
+      },
+      { status: errorInfo.statusCode }
     )
   }
 }

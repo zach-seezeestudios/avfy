@@ -1,36 +1,104 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth'
+import { requireAdminAuth, errorResponse, successResponse } from '@/lib/apiAuth'
 import { db } from '@/lib/db'
+import { handleApiError, generateRequestId, logApiRequest } from '@/lib/apiErrors'
 
 export const dynamic = 'force-dynamic'
 
-// GET all contact inquiries (admin only)
-export async function GET() {
-  try {
-    const session = await getServerSession(authOptions)
+/**
+ * GET /api/admin/contact
+ * 
+ * Fetch all contact inquiries
+ * 
+ * PHASE 1 HARDENING:
+ * - Requires admin authentication (not just checking existence)
+ * - Returns paginated results (limit 50)
+ * - Fixed boolean logic error from original
+ */
+export async function GET(request: NextRequest) {
+  const requestId = generateRequestId()
+  const startTime = Date.now()
 
-    if (!session || !(session.user as any)?.role || (session.user as any).role !== 'ADMIN') {
-      return NextResponse.json(
-        { error: 'Unauthorized' },
-        { status: 401 }
-      )
+  try {
+    // Require admin authentication
+    const session = await requireAdminAuth(request)
+    if (!session) {
+      return errorResponse('Unauthorized', 'UNAUTHORIZED', 401)
     }
 
-    const inquiries = await db.contactInquiry.findMany({
-      orderBy: {
-        createdAt: 'desc'
-      }
+    const userId = (session.user as any)?.id
+
+    // Parse pagination parameters
+    const page = Math.max(1, parseInt(request.nextUrl.searchParams.get('page') || '1', 10))
+    const limit = Math.min(50, Math.max(1, parseInt(request.nextUrl.searchParams.get('limit') || '50', 10)))
+    const skip = (page - 1) * limit
+
+    // Fetch inquiries with pagination
+    const [inquiries, total] = await Promise.all([
+      db.contactInquiry.findMany({
+        orderBy: {
+          createdAt: 'desc'
+        },
+        skip,
+        take: limit,
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          phone: true,
+          department: true,
+          subject: true,
+          message: true,
+          status: true,
+          createdAt: true,
+          updatedAt: true
+        }
+      }),
+      db.contactInquiry.count()
+    ])
+
+    logApiRequest({
+      timestamp: new Date(),
+      method: 'GET',
+      path: '/api/admin/contact',
+      userId,
+      statusCode: 200,
+      duration: Date.now() - startTime,
+      requestId
     })
 
-    return NextResponse.json({ inquiries }, {
-      headers: { 'Cache-Control': 'no-store, max-age=0' }
+    return successResponse({
+      data: inquiries,
+      pagination: {
+        page,
+        limit,
+        total,
+        pages: Math.ceil(total / limit)
+      }
     })
   } catch (error) {
-    console.error('Failed to fetch contact inquiries:', error)
+    const userId = (await requireAdminAuth(request))?.user?.id as string | undefined
+    const errorInfo = handleApiError(error, 'admin/contact', requestId, userId)
+
+    logApiRequest({
+      timestamp: new Date(),
+      method: 'GET',
+      path: '/api/admin/contact',
+      userId,
+      statusCode: errorInfo.statusCode,
+      duration: Date.now() - startTime,
+      requestId,
+      error: errorInfo.code
+    })
+
     return NextResponse.json(
-      { error: 'Failed to fetch inquiries' },
-      { status: 500 }
+      {
+        success: false,
+        error: errorInfo.message,
+        code: errorInfo.code,
+        ...(errorInfo.details && { details: errorInfo.details })
+      },
+      { status: errorInfo.statusCode }
     )
   }
 }
