@@ -60,7 +60,12 @@ export default function AdminNewsletter() {
       const response = await fetch('/api/admin/newsletter', { cache: 'no-store' })
       if (response.ok) {
         const data = await response.json()
-        setNewsletters(data)
+        // Handle new hardened API response format { success: true, data: [...], pagination: {...} }
+        const newsletters = Array.isArray(data) ? data : (data.data || [])
+        setNewsletters(newsletters)
+      } else if (response.status === 401) {
+        // Unauthorized - redirect to login
+        router.push('/login')
       } else if (loading) {
         const error = await response.json()
         showToast(error.error || 'Failed to fetch newsletters', 'error')
@@ -345,7 +350,7 @@ export default function AdminNewsletter() {
                   </div>
                   <p className="text-gray-400 text-sm mb-2">{newsletter.excerpt}</p>
                   <div className="flex flex-wrap gap-4 text-gray-500 text-sm">
-                    <span>By {newsletter.author.name}</span>
+                    <span>By {newsletter.author?.name || 'Unknown'}</span>
                     {newsletter.sentAt && (
                       <span>• Sent on {new Date(newsletter.sentAt).toLocaleDateString()}</span>
                     )}
