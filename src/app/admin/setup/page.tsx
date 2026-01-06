@@ -45,12 +45,7 @@ export default function AdminSetup() {
       const response = await fetch('/api/admin/users')
       if (!response.ok) throw new Error('Failed to fetch users')
       const data = await response.json()
-<<<<<<< HEAD
-      const list = Array.isArray(data) ? data : (data.data || data.users || [])
-      setUsers(list)
-=======
       setUsers(data)
->>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load users')
     } finally {
@@ -165,23 +160,12 @@ export default function AdminSetup() {
         <div className="bg-white rounded-lg border border-slate-200 p-6 mb-8">
           <h2 className="text-lg font-semibold text-slate-900 mb-4">Quick Promote User</h2>
           <form onSubmit={handlePromoteByEmail} className="flex gap-3">
-<<<<<<< HEAD
-            <label htmlFor="promote-email" className="sr-only">User email</label>
             <input
-              id="promote-email"
-              name="promoteEmail"
-=======
-            <input
->>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
               type="email"
               placeholder="Enter user email address"
               value={emailToPromote}
               onChange={(e) => setEmailToPromote(e.target.value)}
               className="flex-1 px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-<<<<<<< HEAD
-              autoComplete="email"
-=======
->>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
             />
             <button
               type="submit"

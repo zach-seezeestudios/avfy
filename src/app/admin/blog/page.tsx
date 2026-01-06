@@ -221,15 +221,8 @@ export default function AdminBlog() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
-<<<<<<< HEAD
-                  <label htmlFor="blog-title" className="block text-gray-300 font-semibold mb-2">Title</label>
-                  <input
-                    id="blog-title"
-                    name="title"
-=======
                   <label className="block text-gray-300 font-semibold mb-2">Title</label>
                   <input
->>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
                     type="text"
                     value={formData.title}
                     onChange={e => setFormData({ ...formData, title: e.target.value })}
@@ -238,15 +231,8 @@ export default function AdminBlog() {
                   />
                 </div>
                 <div>
-<<<<<<< HEAD
-                  <label htmlFor="blog-category" className="block text-gray-300 font-semibold mb-2">Category</label>
-                  <select
-                    id="blog-category"
-                    name="category"
-=======
                   <label className="block text-gray-300 font-semibold mb-2">Category</label>
                   <select
->>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
                     value={formData.category}
                     onChange={e => setFormData({ ...formData, category: e.target.value })}
                     className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded text-white"
@@ -261,15 +247,8 @@ export default function AdminBlog() {
               </div>
 
               <div>
-<<<<<<< HEAD
-                <label htmlFor="blog-excerpt" className="block text-gray-300 font-semibold mb-2">Excerpt (optional)</label>
-                <textarea
-                  id="blog-excerpt"
-                  name="excerpt"
-=======
                 <label className="block text-gray-300 font-semibold mb-2">Excerpt (optional)</label>
                 <textarea
->>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
                   value={formData.excerpt}
                   onChange={e => setFormData({ ...formData, excerpt: e.target.value })}
                   className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded text-white"
@@ -279,15 +258,8 @@ export default function AdminBlog() {
               </div>
 
               <div>
-<<<<<<< HEAD
-                <label htmlFor="blog-content" className="block text-gray-300 font-semibold mb-2">Content</label>
-                <textarea
-                  id="blog-content"
-                  name="content"
-=======
                 <label className="block text-gray-300 font-semibold mb-2">Content</label>
                 <textarea
->>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
                   value={formData.content}
                   onChange={e => setFormData({ ...formData, content: e.target.value })}
                   className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded text-white font-mono text-sm"
@@ -299,15 +271,8 @@ export default function AdminBlog() {
 
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
-<<<<<<< HEAD
-                  <label htmlFor="blog-image" className="block text-gray-300 font-semibold mb-2">Image URL (optional)</label>
-                  <input
-                    id="blog-image"
-                    name="imageUrl"
-=======
                   <label className="block text-gray-300 font-semibold mb-2">Image URL (optional)</label>
                   <input
->>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
                     type="url"
                     value={formData.imageUrl}
                     onChange={e => setFormData({ ...formData, imageUrl: e.target.value })}
@@ -316,15 +281,8 @@ export default function AdminBlog() {
                   />
                 </div>
                 <div>
-<<<<<<< HEAD
-                  <label htmlFor="blog-tags" className="block text-gray-300 font-semibold mb-2">Tags (comma-separated)</label>
-                  <input
-                    id="blog-tags"
-                    name="tags"
-=======
                   <label className="block text-gray-300 font-semibold mb-2">Tags (comma-separated)</label>
                   <input
->>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
                     type="text"
                     value={formData.tags}
                     onChange={e => setFormData({ ...formData, tags: e.target.value })}
@@ -335,15 +293,8 @@ export default function AdminBlog() {
               </div>
 
               <div>
-<<<<<<< HEAD
-                <label htmlFor="blog-status" className="block text-gray-300 font-semibold mb-2">Status</label>
-                <select
-                  id="blog-status"
-                  name="status"
-=======
                 <label className="block text-gray-300 font-semibold mb-2">Status</label>
                 <select
->>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
                   value={formData.status}
                   onChange={e => setFormData({ ...formData, status: e.target.value as any })}
                   className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded text-white"

@@ -22,10 +22,6 @@ export default function AdminContactPage() {
   const [inquiries, setInquiries] = useState<ContactInquiry[]>([])
   const [loading, setLoading] = useState(true)
   const [filter, setFilter] = useState<string>('all')
-<<<<<<< HEAD
-  const safeInquiries = Array.isArray(inquiries) ? inquiries : []
-=======
->>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
 
   useEffect(() => {
     fetchInquiries()
@@ -39,17 +35,7 @@ export default function AdminContactPage() {
       const res = await fetch('/api/admin/contact', { cache: 'no-store' })
       if (res.ok) {
         const data = await res.json()
-<<<<<<< HEAD
-        const items = Array.isArray(data)
-          ? data
-          : Array.isArray(data.data)
-            ? data.data
-            : Array.isArray(data?.data?.data)
-              ? data.data.data
-              : (data.inquiries || [])
-=======
         const items = Array.isArray(data) ? data : (data.data || data.inquiries || [])
->>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
         setInquiries(items)
       }
     } catch (error) {
@@ -79,17 +65,6 @@ export default function AdminContactPage() {
   }
 
   const filteredInquiries = filter === 'all'
-<<<<<<< HEAD
-    ? safeInquiries
-    : safeInquiries.filter(inq => inq.status === filter)
-
-  const statusCounts = {
-    all: safeInquiries.length,
-    NEW: safeInquiries.filter(i => i.status === 'NEW').length,
-    IN_PROGRESS: safeInquiries.filter(i => i.status === 'IN_PROGRESS').length,
-    RESPONDED: safeInquiries.filter(i => i.status === 'RESPONDED').length,
-    RESOLVED: safeInquiries.filter(i => i.status === 'RESOLVED').length
-=======
     ? inquiries
     : inquiries.filter(inq => inq.status === filter)
 
@@ -99,7 +74,6 @@ export default function AdminContactPage() {
     IN_PROGRESS: inquiries.filter(i => i.status === 'IN_PROGRESS').length,
     RESPONDED: inquiries.filter(i => i.status === 'RESPONDED').length,
     RESOLVED: inquiries.filter(i => i.status === 'RESOLVED').length
->>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
   }
 
   const getStatusIcon = (status: ContactInquiry['status']) => {

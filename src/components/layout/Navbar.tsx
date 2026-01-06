@@ -3,11 +3,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { useSession, signOut } from 'next-auth/react'
-<<<<<<< HEAD
-import { Home, Calendar, BookOpen, Users, DollarSign, LogOut, User, Settings, Menu, X, ChevronDown, Bell } from 'lucide-react'
-=======
 import { Home, Calendar, BookOpen, Users, DollarSign, LogOut, User, Settings, Menu, X, ChevronDown } from 'lucide-react'
->>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
 import { useState } from 'react'
 
 export default function Navbar() {
@@ -365,39 +361,21 @@ export default function Navbar() {
               {/* User Section */}
               {session ? (
                 <>
-<<<<<<< HEAD
-                  <div className="border-t border-purple-700 my-2 pt-2">
-                    <div className="px-4 py-2">
-                      <p className="text-xs text-purple-300 uppercase font-semibold mb-1">Signed in as</p>
-                      <p className="text-white font-medium">{session.user?.name}</p>
-                      <p className="text-sm text-purple-300">{session.user?.email}</p>
-=======
                   <div className="border-t border-blue-700 my-2 pt-2">
                     <div className="px-4 py-2">
                       <p className="text-xs text-blue-300 uppercase font-semibold mb-1">Signed in as</p>
                       <p className="text-white font-medium">{session.user?.name}</p>
                       <p className="text-sm text-blue-300">{session.user?.email}</p>
->>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
                     </div>
                   </div>
                   <Link
                     href="/dashboard"
-<<<<<<< HEAD
-                    className="flex items-center gap-3 text-white hover:bg-purple-800 px-4 py-3 rounded-lg transition-colors"
-=======
                     className="flex items-center gap-3 text-white hover:bg-blue-800 px-4 py-3 rounded-lg transition-colors"
->>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
                     onClick={() => setShowMobileMenu(false)}
                   >
                     <Settings className="w-5 h-5" />
                     <span className="font-medium">My Dashboard</span>
                   </Link>
-<<<<<<< HEAD
-                  {isAdmin && (
-                    <Link
-                      href="/admin"
-                      className="flex items-center gap-3 text-white hover:bg-purple-800 px-4 py-3 rounded-lg transition-colors"
-=======
                   <Link
                     href="/notifications"
                     className="flex items-center gap-3 text-white hover:bg-blue-800 px-4 py-3 rounded-lg transition-colors"
@@ -410,7 +388,6 @@ export default function Navbar() {
                     <Link
                       href="/admin"
                       className="flex items-center gap-3 text-white hover:bg-blue-800 px-4 py-3 rounded-lg transition-colors"
->>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
                       onClick={() => setShowMobileMenu(false)}
                     >
                       <Users className="w-5 h-5" />
@@ -431,11 +408,7 @@ export default function Navbar() {
               ) : (
                 <Link
                   href="/login"
-<<<<<<< HEAD
-                  className="flex items-center justify-center gap-2 bg-brand-green text-brand-purple px-4 py-3 rounded-lg font-semibold hover:bg-green-400 transition-colors mt-2"
-=======
                   className="flex items-center justify-center gap-2 bg-white text-blue-900 px-4 py-3 rounded-lg font-semibold hover:bg-blue-50 transition-colors mt-2"
->>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
                   onClick={() => setShowMobileMenu(false)}
                 >
                   <User className="w-5 h-5" />

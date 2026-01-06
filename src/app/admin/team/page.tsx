@@ -205,15 +205,8 @@ export default function AdminTeam() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
-<<<<<<< HEAD
-                  <label htmlFor="team-name" className="block text-gray-300 font-semibold mb-2">Full Name *</label>
-                  <input
-                    id="team-name"
-                    name="name"
-=======
                   <label className="block text-gray-300 font-semibold mb-2">Full Name *</label>
                   <input
->>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
                     type="text"
                     value={formData.name}
                     onChange={e => setFormData({ ...formData, name: e.target.value })}
@@ -222,15 +215,8 @@ export default function AdminTeam() {
                   />
                 </div>
                 <div>
-<<<<<<< HEAD
-                  <label htmlFor="team-title" className="block text-gray-300 font-semibold mb-2">Title/Position *</label>
-                  <input
-                    id="team-title"
-                    name="title"
-=======
                   <label className="block text-gray-300 font-semibold mb-2">Title/Position *</label>
                   <input
->>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
                     type="text"
                     value={formData.title}
                     onChange={e => setFormData({ ...formData, title: e.target.value })}
@@ -242,15 +228,8 @@ export default function AdminTeam() {
               </div>
 
               <div>
-<<<<<<< HEAD
-                <label htmlFor="team-bio" className="block text-gray-300 font-semibold mb-2">Bio *</label>
-                <textarea
-                  id="team-bio"
-                  name="bio"
-=======
                 <label className="block text-gray-300 font-semibold mb-2">Bio *</label>
                 <textarea
->>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
                   value={formData.bio}
                   onChange={e => setFormData({ ...formData, bio: e.target.value })}
                   className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded text-white"
@@ -262,15 +241,8 @@ export default function AdminTeam() {
 
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
-<<<<<<< HEAD
-                  <label htmlFor="team-role" className="block text-gray-300 font-semibold mb-2">Role/Department</label>
-                  <input
-                    id="team-role"
-                    name="role"
-=======
                   <label className="block text-gray-300 font-semibold mb-2">Role/Department</label>
                   <input
->>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
                     type="text"
                     value={formData.role}
                     onChange={e => setFormData({ ...formData, role: e.target.value })}
@@ -279,15 +251,8 @@ export default function AdminTeam() {
                   />
                 </div>
                 <div>
-<<<<<<< HEAD
-                  <label htmlFor="team-image" className="block text-gray-300 font-semibold mb-2">Photo URL</label>
-                  <input
-                    id="team-image"
-                    name="imageUrl"
-=======
                   <label className="block text-gray-300 font-semibold mb-2">Photo URL</label>
                   <input
->>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
                     type="url"
                     value={formData.imageUrl}
                     onChange={e => setFormData({ ...formData, imageUrl: e.target.value })}
@@ -299,15 +264,8 @@ export default function AdminTeam() {
 
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
-<<<<<<< HEAD
-                  <label htmlFor="team-email" className="block text-gray-300 font-semibold mb-2">Email</label>
-                  <input
-                    id="team-email"
-                    name="email"
-=======
                   <label className="block text-gray-300 font-semibold mb-2">Email</label>
                   <input
->>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
                     type="email"
                     value={formData.email}
                     onChange={e => setFormData({ ...formData, email: e.target.value })}
@@ -315,15 +273,8 @@ export default function AdminTeam() {
                   />
                 </div>
                 <div>
-<<<<<<< HEAD
-                  <label htmlFor="team-phone" className="block text-gray-300 font-semibold mb-2">Phone</label>
-                  <input
-                    id="team-phone"
-                    name="phone"
-=======
                   <label className="block text-gray-300 font-semibold mb-2">Phone</label>
                   <input
->>>>>>> 09591c305b78b6840aebbd6afbe5132baec8b482
                     type="tel"
                     value={formData.phone}
                     onChange={e => setFormData({ ...formData, phone: e.target.value })}
