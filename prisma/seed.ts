@@ -32,6 +32,15 @@ async function main() {
     return prisma.user.create({ data })
   }
 
+  const getOrCreateProgram = async (prog: any) => {
+    const existing = await prisma.program.findUnique({ where: { slug: prog.slug } })
+    if (existing) {
+      console.log(`ℹ️  Program already exists, skipping: ${prog.slug}`)
+      return existing
+    }
+    return prisma.program.create({ data: prog })
+  }
+
   // Create Programs
   const programData = [
     {
@@ -86,10 +95,8 @@ async function main() {
 
   const programs: Array<{ id: string; name: string }> = []
   for (const prog of programData) {
-    const created = await prisma.program.create({
-      data: prog
-    })
-    programs.push(created)
+    const program = await getOrCreateProgram(prog)
+    programs.push(program)
   }
 
   console.log(`✅ Created ${programs.length} programs`)
@@ -235,6 +242,10 @@ async function main() {
 
   for (let i = 0; i < testUsers.length; i++) {
     const assessment = assessmentScores[i % assessmentScores.length]
+    const existingAssessment = await prisma.assessment.findUnique({ where: { userId: testUsers[i].id } })
+    if (existingAssessment) {
+      continue
+    }
     await prisma.assessment.create({
       data: {
         userId: testUsers[i].id,
@@ -344,6 +355,11 @@ async function main() {
 
   let blogCount = 0
   for (const post of blogPostsData) {
+    const existingPost = await prisma.blogPost.findUnique({ where: { slug: post.slug } })
+    if (existingPost) {
+      console.log(`ℹ️  Blog post already exists, skipping: ${post.slug}`)
+      continue
+    }
     await prisma.blogPost.create({
       data: post
     })
