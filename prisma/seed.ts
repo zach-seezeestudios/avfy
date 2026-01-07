@@ -1,5 +1,9 @@
-import { PrismaClient } from '@prisma/client'
-import bcrypt from 'bcryptjs'
+// Use CommonJS-style imports to avoid Node ESM warnings during ts-node execution in build
+// (keeps package.json type as CommonJS and prevents MODULE_TYPELESS_PACKAGE_JSON warning)
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const { PrismaClient } = require('@prisma/client')
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const bcrypt = require('bcryptjs')
 
 const prisma = new PrismaClient()
 
