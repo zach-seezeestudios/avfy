@@ -6,15 +6,31 @@ const prisma = new PrismaClient()
 async function main() {
   console.log('🌱 Starting database seed...')
 
-  // Clear existing data
-  await prisma.rSVP.deleteMany()
-  await prisma.donation.deleteMany()
-  await prisma.assessment.deleteMany()
-  await prisma.programSession.deleteMany()
-  await prisma.program.deleteMany()
-  await prisma.blogPost.deleteMany()
-  await prisma.userProfile.deleteMany()
-  await prisma.user.deleteMany()
+  const isProd = process.env.NODE_ENV === 'production'
+
+  // Clear existing data only in non-production to avoid wiping real data
+  if (!isProd) {
+    await prisma.rSVP.deleteMany()
+    await prisma.donation.deleteMany()
+    await prisma.assessment.deleteMany()
+    await prisma.programSession.deleteMany()
+    await prisma.program.deleteMany()
+    await prisma.blogPost.deleteMany()
+    await prisma.userProfile.deleteMany()
+    await prisma.user.deleteMany()
+    console.log('🧹 Cleared existing data (non-production environment)')
+  } else {
+    console.log('⏩ Skipping data wipe in production')
+  }
+
+  const upsertUser = async (email: string, data: any) => {
+    const existing = await prisma.user.findUnique({ where: { email } })
+    if (existing) {
+      console.log(`ℹ️  User already exists, skipping: ${email}`)
+      return existing
+    }
+    return prisma.user.create({ data })
+  }
 
   // Create Programs
   const programData = [
@@ -80,18 +96,16 @@ async function main() {
 
   // Create Admin User
   const adminPasswordHash = await bcrypt.hash('AdminPassword123!', 10)
-  const adminUser = await prisma.user.create({
-    data: {
-      email: 'admin@avisionforyou.org',
-      name: 'Admin User',
-      passwordHash: adminPasswordHash,
-      role: 'ADMIN',
-      emailVerified: new Date(),
-      profile: {
-        create: {
-          bio: 'A Vision For You Administrator',
-          phone: '(502) 555-9999'
-        }
+  const adminUser = await upsertUser('admin@avisionforyou.org', {
+    email: 'admin@avisionforyou.org',
+    name: 'Admin User',
+    passwordHash: adminPasswordHash,
+    role: 'ADMIN',
+    emailVerified: new Date(),
+    profile: {
+      create: {
+        bio: 'A Vision For You Administrator',
+        phone: '(502) 555-9999'
       }
     }
   })
@@ -100,18 +114,16 @@ async function main() {
 
   // Create Test User (for easy testing)
   const testUserPasswordHash = await bcrypt.hash('TestUser123!', 10)
-  const testUser = await prisma.user.create({
-    data: {
-      email: 'testuser@avisionforyou.org',
-      name: 'Test User',
-      passwordHash: testUserPasswordHash,
-      role: 'USER',
-      emailVerified: new Date(),
-      profile: {
-        create: {
-          bio: 'Regular user account for testing',
-          phone: '(502) 555-0001'
-        }
+  const testUser = await upsertUser('testuser@avisionforyou.org', {
+    email: 'testuser@avisionforyou.org',
+    name: 'Test User',
+    passwordHash: testUserPasswordHash,
+    role: 'USER',
+    emailVerified: new Date(),
+    profile: {
+      create: {
+        bio: 'Regular user account for testing',
+        phone: '(502) 555-0001'
       }
     }
   })
@@ -130,21 +142,24 @@ async function main() {
 
   for (const email of userEmails) {
     const passwordHash = await bcrypt.hash('TestPassword123!', 10)
-    const user = await prisma.user.create({
-      data: {
-        email,
-        name: email.split('@')[0].charAt(0).toUpperCase() + email.split('@')[0].slice(1),
-        passwordHash,
-        role: 'USER',
-        emailVerified: new Date(),
-        profile: {
-          create: {
-            bio: 'Recovery journey member',
-            phone: `(502) 555-${Math.floor(Math.random() * 9000) + 1000}`
+    const existingUser = await prisma.user.findUnique({ where: { email } })
+    const user = existingUser
+      ? existingUser
+      : await prisma.user.create({
+          data: {
+            email,
+            name: email.split('@')[0].charAt(0).toUpperCase() + email.split('@')[0].slice(1),
+            passwordHash,
+            role: 'USER',
+            emailVerified: new Date(),
+            profile: {
+              create: {
+                bio: 'Recovery journey member',
+                phone: `(502) 555-${Math.floor(Math.random() * 9000) + 1000}`
+              }
+            }
           }
-        }
-      }
-    })
+        })
     testUsers.push(user)
   }
 
