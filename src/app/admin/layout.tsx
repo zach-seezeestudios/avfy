@@ -1,10 +1,10 @@
 'use client'
 
-import { ReactNode, useState } from 'react'
+import { ReactNode, useState, useEffect } from 'react'
 import Link from 'next/link'
 import { Menu, X, Users, Calendar, FileText, Heart, BarChart3, Mail, LogOut, Home, Image, Share2 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
-import { signOut } from 'next-auth/react'
+import { signOut, useSession } from 'next-auth/react'
 import { ToastProvider } from '@/components/ui/toast'
 
 const adminMenuItems = [
@@ -28,10 +28,36 @@ export default function AdminLayout({
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const router = useRouter()
+  const { data: session, status } = useSession()
+  const [isAuthorized, setIsAuthorized] = useState(false)
 
-  const handleLogout = async () => {
-    await signOut({ redirect: false })
-    router.push('/login')
+  useEffect(() => {
+    if (status === 'unauthenticated') {
+      router.push('/login')
+      return
+    }
+
+    if (status === 'authenticated') {
+      const userRole = (session?.user as any)?.role
+      const isAdmin = userRole === 'ADMIN' || userRole === 'STAFF'
+      
+      if (!isAdmin) {
+        router.push('/dashboard')
+        return
+      }
+      
+      setIsAuthorized(true)
+    }
+  }, [status, session, router])
+
+  if (!isAuthorized) {
+    return (
+      <ToastProvider>
+        <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-purple"></div>
+        </div>
+      </ToastProvider>
+    )
   }
 
   return (
@@ -67,7 +93,10 @@ export default function AdminLayout({
           {/* Logout Button */}
           <div className="pt-4 border-t border-white/20">
             <button
-              onClick={handleLogout}
+              onClick={async () => {
+                await signOut({ redirect: false })
+                router.push('/login')
+              }}
               className="flex items-center gap-2 px-3 py-2.5 rounded-lg hover:bg-white/20 transition-colors text-xs w-full text-left font-medium text-white/90 hover:text-white"
             >
               <LogOut className="w-4 h-4" />

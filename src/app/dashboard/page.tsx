@@ -48,27 +48,42 @@ export default function Dashboard() {
     if (status === 'authenticated') {
       fetchData()
     }
-  }, [status])
+  }, [status, router])
 
   const fetchData = async () => {
+    setLoading(true)
     try {
-      const [meetingsRes, assessmentRes] = await Promise.all([
-        fetch('/api/meetings'),
-        fetch('/api/assessment')
-      ])
-
-      if (meetingsRes.ok) {
-        const data = await meetingsRes.json()
-        setMeetings(data.meetings || [])
-        const myRsvps = (data.meetings || [])
-          .filter((m: any) => m.userRsvpStatus)
-          .map((m: any) => m.id)
-        setUserRsvps(myRsvps)
+      // Fetch meetings
+      let meetingsData: Meeting[] = []
+      let userRsvpIds: string[] = []
+      try {
+        const meetingsRes = await fetch('/api/meetings', {
+          signal: AbortSignal.timeout(10000) // 10 second timeout
+        })
+        if (meetingsRes.ok) {
+          const data = await meetingsRes.json()
+          meetingsData = data.meetings || []
+          userRsvpIds = meetingsData
+            .filter((m: any) => m.userRsvpStatus)
+            .map((m: any) => m.id)
+        }
+      } catch (error) {
+        console.error('Failed to fetch meetings:', error)
       }
+      setMeetings(meetingsData)
+      setUserRsvps(userRsvpIds)
 
-      if (assessmentRes.ok) {
-        const data = await assessmentRes.json()
-        setAssessment(data.assessment)
+      // Fetch assessment
+      try {
+        const assessmentRes = await fetch('/api/assessment', {
+          signal: AbortSignal.timeout(10000) // 10 second timeout
+        })
+        if (assessmentRes.ok) {
+          const data = await assessmentRes.json()
+          setAssessment(data.assessment)
+        }
+      } catch (error) {
+        console.error('Failed to fetch assessment:', error)
       }
     } catch (error) {
       console.error('Failed to fetch data:', error)

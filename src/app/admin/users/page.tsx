@@ -74,7 +74,7 @@ export default function AdminUsersPage() {
       const response = await fetch('/api/admin/users', { cache: 'no-store' })
       if (!response.ok) throw new Error('Failed to fetch users')
       const data = await response.json()
-      setUsers(data.users || data)
+      setUsers(Array.isArray(data) ? data : (data.users || []))
     } catch (error) {
       if (loading) {
         showToast('Failed to load users', 'error')

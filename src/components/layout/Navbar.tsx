@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { useSession, signOut } from 'next-auth/react'
-import { Home, Calendar, BookOpen, Users, DollarSign, LogOut, User, Settings, Menu, X, ChevronDown } from 'lucide-react'
+import { Home, Calendar, BookOpen, Users, DollarSign, LogOut, User, Settings, Menu, X, ChevronDown, Bell } from 'lucide-react'
 import { useState } from 'react'
 
 export default function Navbar() {
@@ -375,14 +375,6 @@ export default function Navbar() {
                   >
                     <Settings className="w-5 h-5" />
                     <span className="font-medium">My Dashboard</span>
-                  </Link>
-                  <Link
-                    href="/notifications"
-                    className="flex items-center gap-3 text-white hover:bg-blue-800 px-4 py-3 rounded-lg transition-colors"
-                    onClick={() => setShowMobileMenu(false)}
-                  >
-                    <Bell className="w-5 h-5" />
-                    <span className="font-medium">My Meetings</span>
                   </Link>
                   {isAdmin && (
                     <Link

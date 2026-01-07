@@ -27,7 +27,7 @@ export type SocialStats = z.infer<typeof SocialStatsSchema>
 // Newsletter Schema
 export const NewsletterSchema = z.object({
   title: z.string().min(1).max(500),
-  excerpt: z.string().min(1).max(500),
+  excerpt: z.string().max(500).optional().or(z.literal('')),
   content: z.string().min(10).max(50000),
   imageUrl: z.string().url().optional(),
   status: z.enum(['DRAFT', 'PUBLISHED']),

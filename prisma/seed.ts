@@ -98,6 +98,26 @@ async function main() {
 
   console.log(`✅ Created admin user: ${adminUser.email}`)
 
+  // Create Test User (for easy testing)
+  const testUserPasswordHash = await bcrypt.hash('TestUser123!', 10)
+  const testUser = await prisma.user.create({
+    data: {
+      email: 'testuser@avisionforyou.org',
+      name: 'Test User',
+      passwordHash: testUserPasswordHash,
+      role: 'USER',
+      emailVerified: new Date(),
+      profile: {
+        create: {
+          bio: 'Regular user account for testing',
+          phone: '(502) 555-0001'
+        }
+      }
+    }
+  })
+
+  console.log(`✅ Created test user: ${testUser.email}`)
+
   // Create Test Users
   const testUsers = []
   const userEmails = [
@@ -320,8 +340,9 @@ async function main() {
   console.log('\n✨ Database seed completed successfully!')
   console.log('\n📝 Test Accounts:')
   console.log(`   Admin: admin@avisionforyou.org / AdminPassword123!`)
+  console.log(`   Test User: testuser@avisionforyou.org / TestUser123!`)
   const userList = userEmails.join(', ')
-  console.log(`   Users: ${userList} (all with password: TestPassword123!)`)
+  console.log(`   Other Users: ${userList} (all with password: TestPassword123!)`)
 }
 
 main()
