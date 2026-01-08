@@ -1,10 +1,11 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import { useEffect, useState } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { Plus, Edit, Trash2, Eye, Save, Send, Mail } from 'lucide-react'
+import { Plus, Edit, Trash2, Eye, Save, Mail } from 'lucide-react'
 import { useToast } from '@/components/ui/toast'
 
 interface Newsletter {
@@ -23,6 +24,8 @@ interface Newsletter {
     email: string
   }
 }
+
+const SendButton = dynamic(() => import('./send-button').then(mod => mod.SendButton), { ssr: false })
 
 export default function AdminNewsletter() {
   const { data: session, status } = useSession()
@@ -373,14 +376,7 @@ export default function AdminNewsletter() {
                     Edit
                   </button>
                   {!newsletter.sentAt && (
-                    <button
-                      onClick={() => handleSend(newsletter.id)}
-                      disabled={sending === newsletter.id}
-                      className="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm disabled:opacity-50"
-                    >
-                      <Send className="w-4 h-4" />
-                      {sending === newsletter.id ? 'Sending...' : 'Send'}
-                    </button>
+                    <SendButton sending={sending} onSend={handleSend} id={newsletter.id} />
                   )}
                   <button
                     onClick={() => handleDelete(newsletter.id)}
