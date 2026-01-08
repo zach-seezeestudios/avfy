@@ -2,6 +2,7 @@ import { db } from "@/lib/db"
 import { NextRequest, NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
+import { encryptJSON, decryptJSON } from "@/lib/encryption"
 
 export async function POST(request: NextRequest) {
   try {
@@ -56,7 +57,7 @@ export async function POST(request: NextRequest) {
     const assessment = await db.assessment.create({
       data: {
         userId: user.id,
-        answers: answers,
+        answers: encryptJSON(answers),
         recommendedProgram: recommendedProgram,
         completed: true
       }
@@ -102,7 +103,10 @@ export async function GET(request: NextRequest) {
     }
 
     return NextResponse.json({
-      assessment: user.assessment
+      assessment: {
+        ...user.assessment,
+        answers: decryptJSON(user.assessment.answers)
+      }
     })
   } catch (error) {
     console.error("Get assessment error:", error)
