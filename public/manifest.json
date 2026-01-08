@@ -1,0 +1,21 @@
+{
+  "name": "A Vision For You Recovery",
+  "short_name": "AVFY Recovery",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "description": "Faith-based recovery resources, programs, and 24/7 contact access.",
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

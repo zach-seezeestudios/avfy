@@ -3,6 +3,7 @@ import { AuthProvider } from "@/providers"
 import { ToastProvider } from "@/components/shared/ToastProvider"
 import ConditionalLayout from "@/components/layout/ConditionalLayout"
 import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics"
+import { ServiceWorkerRegister } from "@/components/shared/ServiceWorkerRegister"
 import { Analytics } from "@vercel/analytics/react"
 import "./globals.css"
 
@@ -54,6 +55,7 @@ export const metadata: Metadata = {
     description: 'Faith-based recovery center providing IOP programs, peer support, and community resources.',
     images: ['/og-image.jpg'],
   },
+  manifest: '/manifest.json',
   verification: {
     google: 'your-google-verification-code',
   },
@@ -77,6 +79,7 @@ export default function RootLayout({
             </ConditionalLayout>
           </ToastProvider>
         </AuthProvider>
+        <ServiceWorkerRegister />
         <Analytics />
       </body>
     </html>
