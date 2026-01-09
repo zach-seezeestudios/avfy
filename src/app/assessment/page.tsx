@@ -142,7 +142,7 @@ export default function Assessment() {
         <div className="max-w-2xl mx-auto px-6">
           <div className="bg-white rounded-lg shadow-lg p-8 text-center">
             <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-6" />
-            <h1 className="text-3xl font-bold text-gray-900 mb-4">Assessment Complete!</h1>
+            <h1 className="text-3xl font-bold text-gray-900 mb-4">Application Submitted!</h1>
             
             <div className="bg-blue-50 rounded-lg p-6 mb-8 text-left">
               <h2 className="text-xl font-bold text-gray-900 mb-4">Your Recommended Program:</h2>
@@ -182,7 +182,7 @@ export default function Assessment() {
           {/* Progress Bar */}
           <div className="mb-8">
             <div className="flex justify-between items-center mb-4">
-              <h1 className="text-2xl font-bold text-gray-900">Recovery Assessment</h1>
+              <h1 className="text-2xl font-bold text-gray-900">Application for Services</h1>
               <span className="text-sm text-gray-600">{currentStep + 1} of {ASSESSMENT_QUESTIONS.length}</span>
             </div>
             <div className="w-full bg-gray-200 rounded-full h-2">

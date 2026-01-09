@@ -151,14 +151,14 @@ export default function Dashboard() {
       </header>
 
       <div className="max-w-7xl mx-auto px-6 py-12">
-        {/* Assessment Status */}
+        {/* Application Status */}
         {assessment ? (
           <div className="mb-8 bg-green-50 border border-brand-green rounded-lg p-6">
             <div className="flex gap-4">
               <Heart className="w-6 h-6 text-brand-green flex-shrink-0" />
               <div>
-                <h3 className="font-bold text-gray-900 mb-2">Assessment Completed</h3>
-                <p className="text-gray-700">Based on your assessment, we recommend the <strong>{assessment.recommendedProgram}</strong> program. You can view upcoming sessions below.</p>
+                <h3 className="font-bold text-gray-900 mb-2">Application Submitted</h3>
+                <p className="text-gray-700">Based on your application, we recommend the <strong>{assessment.recommendedProgram}</strong> program. You can view upcoming sessions below.</p>
               </div>
             </div>
           </div>
@@ -166,11 +166,11 @@ export default function Dashboard() {
           <div className="mb-8 bg-purple-50 border border-brand-purple rounded-lg p-6">
             <div className="flex justify-between items-center">
               <div>
-                <h3 className="font-bold text-gray-900 mb-2">Complete Your Assessment</h3>
-                <p className="text-gray-700">Take our quick assessment to help us match you with the best program for your recovery journey.</p>
+                <h3 className="font-bold text-gray-900 mb-2">Complete Your Application</h3>
+                <p className="text-gray-700">Fill out our brief application to help us match you with the best program for your needs.</p>
               </div>
               <Link href="/assessment" className="bg-brand-purple text-white px-6 py-2 rounded-lg font-semibold hover:bg-purple-800 transition">
-                Start Assessment
+                Start Application
               </Link>
             </div>
           </div>
