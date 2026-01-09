@@ -167,7 +167,7 @@ export async function POST(request: NextRequest) {
     const assessmentScores = [
       { answers: { q1: 180, q2: 'Good', q3: 'Stable', q4: 'Yes', q5: 'No', q6: 'Working' }, program: 'MindBodySoul IOP' },
       { answers: { q1: 30, q2: 'Struggling', q3: 'Unstable', q4: 'No', q5: 'Yes', q6: 'Unemployed' }, program: 'Surrender Program' },
-      { answers: { q1: 90, q2: 'Good', q3: 'Stable', q4: 'Yes', q5: 'No', q6: 'Working' }, program: "Women's Program" },
+      { answers: { q1: 90, q2: 'Good', q3: 'Stable', q4: 'Yes', q5: 'No', q6: 'Working' }, program: 'DUI Education & Supervision' },
       { answers: { q1: 200, q2: 'Excellent', q3: 'Stable', q4: 'Yes', q5: 'No', q6: 'Working' }, program: 'Moving Mountains Ministry' },
       { answers: { q1: 60, q2: 'Fair', q3: 'Improving', q4: 'Yes', q5: 'Yes', q6: 'Seeking' }, program: 'MindBodySoul IOP' }
     ]

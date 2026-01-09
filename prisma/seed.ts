@@ -185,7 +185,7 @@ async function main() {
     programs[0].id, // Surrender
     programs[1].id, // MindBodySoul
     programs[2].id, // Moving Mountains
-    programs[3].id  // Women's
+    programs[3].id  // DUI Classes
   ]
 
   // Create meetings for next 30 days

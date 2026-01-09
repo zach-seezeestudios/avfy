@@ -82,10 +82,10 @@ const PROGRAM_DESCRIPTIONS = {
     description: "Faith-based recovery program",
     details: "Christian-centered recovery focusing on spiritual transformation and building a relationship with Christ."
   },
-  WOMENS_PROGRAM: {
-    name: "Women's Program",
-    description: "Specialized program for women",
-    details: "A trauma-informed program specifically designed for women's unique recovery needs."
+  DUI_CLASSES: {
+    name: "DUI Education & Supervision",
+    description: "Court-ordered DUI education program",
+    details: "Court-approved DUI/DWAI education and supervision program for individuals with driving-related violations."
   }
 }
 
