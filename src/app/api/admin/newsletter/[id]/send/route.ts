@@ -165,7 +165,7 @@ export async function POST(
                               <tr>
                                 <td style="padding: 30px 40px; background-color: #f9fafb; border-radius: 0 0 8px 8px; border-top: 1px solid #e5e7eb;">
                                   <p style="margin: 0 0 15px; color: #666666; font-size: 14px; text-align: center;">
-                                    <strong>A Vision For You Recovery</strong><br>
+                                    <strong>A Vision For You</strong><br>
                                     1675 Story Ave, Louisville, KY 40206<br>
                                     <a href="tel:+15027496344" style="color: #7c3aed; text-decoration: none;">(502) 749-6344</a>
                                   </p>

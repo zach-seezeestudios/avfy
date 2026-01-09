@@ -131,7 +131,7 @@ export async function POST(request: NextRequest) {
         // Send confirmation to submitter
         sendEmail({
           to: email,
-          subject: 'Thank you for contacting A Vision For You Recovery',
+          subject: 'Thank you for contacting A Vision For You',
           html: `
             <h2>Thank you for reaching out</h2>
             <p>Hi ${name},</p>
@@ -140,7 +140,7 @@ export async function POST(request: NextRequest) {
             <p>${message.replace(/\n/g, '<br>')}</p>
             <hr>
             <p>If you need immediate assistance, please call us at <strong>(502) 749-6344</strong>.</p>
-            <p>Warm regards,<br>A Vision For You Recovery Team</p>
+            <p>Warm regards,<br>A Vision For You Team</p>
           `
         })
       ])

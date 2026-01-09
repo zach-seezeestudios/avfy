@@ -60,7 +60,7 @@ export async function POST(request: NextRequest) {
       { platform: 'facebook', followers: validatedData.facebook, url: 'https://www.facebook.com/avisionforyourecovery', handle: '@AVisionForYouRecovery' },
       { platform: 'instagram', followers: validatedData.instagram, url: 'https://www.instagram.com/avision_foryourecovery/', handle: '@avisionforyourecovery' },
       { platform: 'twitter', followers: validatedData.twitter, url: 'https://twitter.com/search?q=avisionforyourecovery', handle: '@AVFYRecovery' },
-      { platform: 'linkedin', followers: validatedData.linkedin, url: 'https://www.linkedin.com/company/a-vision-for-you-inc-addiction-recovery-program/', handle: 'A Vision For You Recovery' },
+      { platform: 'linkedin', followers: validatedData.linkedin, url: 'https://www.linkedin.com/company/a-vision-for-you-inc-addiction-recovery-program/', handle: 'A Vision For You' },
       { platform: 'tiktok', followers: validatedData.tiktok, url: 'https://www.tiktok.com/@avisionforyourecovery?_r=1&_t=ZP-92h34Bcel0Y', handle: '@avisionforyourecovery' }
     ]
 

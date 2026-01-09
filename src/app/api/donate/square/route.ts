@@ -144,7 +144,7 @@ export async function POST(request: NextRequest) {
           locationId: locationId,
           lineItems: [
             {
-              name: `A Vision For You Recovery - ${frequency === "ONE_TIME" ? "One-Time" : frequency === "MONTHLY" ? "Monthly" : "Annual"} Donation`,
+              name: `A Vision For You - ${frequency === "ONE_TIME" ? "One-Time" : frequency === "MONTHLY" ? "Monthly" : "Annual"} Donation`,
               quantity: "1",
               catalogObjectId: undefined,
               basePriceMoney: {

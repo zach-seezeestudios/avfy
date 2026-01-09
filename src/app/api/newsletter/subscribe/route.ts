@@ -51,7 +51,7 @@ export async function POST(req: NextRequest) {
       await resend.emails.send({
         from: 'A Vision For You <noreply@avisionforyou.org>',
         to: email,
-        subject: 'Welcome to A Vision For You Recovery Newsletter',
+        subject: 'Welcome to A Vision For You Newsletter',
         html: `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
             <div style="background: linear-gradient(135deg, #2563eb 0%, #16a34a 100%); padding: 40px; text-align: center;">
@@ -94,7 +94,7 @@ export async function POST(req: NextRequest) {
             </div>
             
             <div style="padding: 20px; text-align: center; background-color: #1f2937; color: #9ca3af; font-size: 12px;">
-              <p style="margin: 0 0 10px;">A Vision For You Recovery | 501(c)(3) Nonprofit</p>
+              <p style="margin: 0 0 10px;">A Vision For You | 501(c)(3) Nonprofit</p>
               <p style="margin: 0;">
                 <a href="${process.env.NEXT_PUBLIC_APP_URL || 'https://avisionforyourecovery.org'}/api/newsletter/unsubscribe?email=${encodeURIComponent(email)}" 
                    style="color: #9ca3af; text-decoration: underline;">
