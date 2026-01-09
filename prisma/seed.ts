@@ -84,16 +84,16 @@ async function main() {
       capacity: 100
     },
     {
-      name: "Women's Program",
-      slug: 'womens-program',
-      description: 'Specialized recovery program for women',
-      longDescription: 'A specialized recovery program designed specifically for women addressing unique needs and challenges in addiction recovery.',
-      programType: 'SHELTER',
-      schedule: 'Residential',
+      name: 'DUI Education & Supervision',
+      slug: 'dui-classes',
+      description: 'Court-ordered DUI education, supervision, and support services',
+      longDescription: 'Comprehensive DUI education program meeting court requirements with individualized supervision and support. We work with the legal system to provide evidence-based education and intervention.',
+      programType: 'OUTPATIENT',
+      schedule: 'Flex Hours',
       location: '1675 Story Ave, Louisville, KY 40206',
       phone: '(502) 555-0103',
-      email: 'womens@avisionforyou.org',
-      capacity: 25
+      email: 'dui@avisionforyou.org',
+      capacity: 50
     }
   ]
 
@@ -239,7 +239,7 @@ async function main() {
   const assessmentScores = [
     { answers: { q1: 180, q2: 'Good', q3: 'Stable', q4: 'Yes', q5: 'No', q6: 'Working' }, program: 'MindBodySoul IOP' },
     { answers: { q1: 30, q2: 'Struggling', q3: 'Unstable', q4: 'No', q5: 'Yes', q6: 'Unemployed' }, program: 'Surrender Program' },
-    { answers: { q1: 90, q2: 'Good', q3: 'Stable', q4: 'Yes', q5: 'No', q6: 'Working' }, program: "Women's Program" },
+    { answers: { q1: 90, q2: 'Good', q3: 'Stable', q4: 'Yes', q5: 'No', q6: 'Working' }, program: 'DUI Education & Supervision' },
     { answers: { q1: 200, q2: 'Excellent', q3: 'Stable', q4: 'Yes', q5: 'No', q6: 'Working' }, program: 'Moving Mountains Ministry' },
     { answers: { q1: 60, q2: 'Fair', q3: 'Improving', q4: 'Yes', q5: 'Yes', q6: 'Seeking' }, program: 'MindBodySoul IOP' }
   ]
@@ -342,10 +342,10 @@ async function main() {
       tags: JSON.stringify(['peer-support', 'community', 'program'])
     },
     {
-      title: "Introducing Our New Women's Program",
-      slug: 'new-womens-program',
-      content: 'We are excited to announce our specialized Women\'s Program, designed with trauma-informed care and unique needs in mind...',
-      excerpt: 'New specialized program for women in recovery',
+      title: "New DUI Education & Supervision Program",
+      slug: 'new-dui-program',
+      content: 'We are excited to announce our comprehensive DUI Education & Supervision program, designed to meet court requirements while providing evidence-based intervention and support...',
+      excerpt: 'Court-ordered DUI education and supervision program now available',
       authorId: adminUser.id,
       status: 'PUBLISHED' as const,
       publishedAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
@@ -353,7 +353,7 @@ async function main() {
       views: 156,
       likes: 28,
       category: 'Program Updates',
-      tags: JSON.stringify(['womens-program', 'announcement', 'new-program'])
+      tags: JSON.stringify(['dui-classes', 'announcement', 'new-program'])
     }
   ]
 

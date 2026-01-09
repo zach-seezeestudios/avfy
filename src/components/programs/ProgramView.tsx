@@ -2,14 +2,14 @@
 
 import Image from 'next/image'
 import { useState } from 'react'
-import { Heart, Users, Home, BookOpen } from 'lucide-react'
+import { Heart, Users, Home, BookOpen, FileText } from 'lucide-react'
 import type { ProgramInfo } from '@/lib/cms'
 
 const iconMap: Record<string, any> = {
   'surrender-program': Home,
   'mindbodysoul-iop': Users,
   'moving-mountains-ministry': BookOpen,
-  'womens-program': Heart,
+  'dui-classes': FileText,
 }
 
 export function ProgramView({ programs }: { programs: ProgramInfo[] }) {

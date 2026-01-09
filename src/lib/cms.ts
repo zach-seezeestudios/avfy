@@ -71,18 +71,21 @@ const fallbackPrograms: Record<string, ProgramInfo> = {
       'Weekly faith-based classes taught by leadership'
     ]
   },
-  'womens-program': {
-    title: "Women's Program",
-    slug: 'womens-program',
-    category: 'Long-Term Residential',
-    description: 'Specialized recovery program for women',
+  'dui-classes': {
+    title: 'DUI Education & Supervision',
+    slug: 'dui-classes',
+    category: 'Court-Ordered Programs',
+    description: 'Court-ordered DUI education, supervision, and support services',
     fullDescription:
-      'A specialized recovery program designed for women addressing unique needs and challenges in addiction recovery.',
+      'Comprehensive DUI education program meeting court requirements with individualized supervision and support. We work with the legal system to provide evidence-based education and intervention.',
     details: [
-      'Female-centered peer community',
-      'Trauma-informed care approaches',
-      'Specialized counseling services',
-      'Holistic wellness programming'
+      'Court-ordered DUI education classes',
+      'IDRC (Impaired Driving Resource Center) certified education',
+      'Individual and group supervision options',
+      'Urine drug screening services',
+      'Program documentation for court',
+      'Flexible scheduling for work and family',
+      'Legal referral networks and partnerships'
     ]
   }
 }
