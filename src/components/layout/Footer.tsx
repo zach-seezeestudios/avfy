@@ -197,7 +197,7 @@ export default function Footer() {
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
             <div className="text-gray-400 text-sm">
-              <p>© 2025 A Vision For You Recovery. All rights reserved.</p>
+              <p>© 2025 A Vision For You. All rights reserved.</p>
             </div>
             <div className="flex gap-6 text-sm text-gray-400">
               <Link href="/privacy" className="hover:text-white transition">

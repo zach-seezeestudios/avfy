@@ -24,7 +24,7 @@ export default function Navbar() {
           <Link href="/" className="flex items-center gap-2 text-lg sm:text-xl font-bold text-white hover:opacity-80 transition-opacity">
             <Image 
               src="/avsf-logo.png" 
-              alt="A Vision For You Recovery" 
+              alt="A Vision For You" 
               width={80}
               height={80}
               className="w-16 h-16 sm:w-20 sm:h-20 object-contain mix-blend-screen"

@@ -10,14 +10,14 @@ import "./globals.css"
 export const metadata: Metadata = {
   metadataBase: new URL('https://avisionforyou.org'),
   title: {
-    default: "A Vision For You Recovery | Faith-Based Recovery in Louisville, KY",
-    template: "%s | A Vision For You Recovery"
+    default: "A Vision For You | Faith-Based Recovery in Louisville, KY",
+    template: "%s | A Vision For You"
   },
-  description: "A faith-based nonprofit recovery center providing comprehensive support for homeless, addicted, maladjusted, and mentally ill individuals in Louisville, Kentucky. We offer IOP programs, peer support, and community resources.",
-  keywords: ["recovery", "addiction treatment", "mental health", "housing assistance", "Louisville Kentucky", "nonprofit", "faith-based recovery", "IOP program", "peer support", "community resources"],
-  authors: [{ name: "A Vision For You Recovery", url: "https://avisionforyou.org" }],
-  creator: "A Vision For You Recovery",
-  publisher: "A Vision For You Recovery",
+  description: "A faith-based nonprofit providing comprehensive support for individuals seeking recovery in Louisville, Kentucky. We offer programs, peer support, and community resources.",
+  keywords: ["recovery", "addiction support", "mental health", "housing assistance", "Louisville Kentucky", "nonprofit", "faith-based", "peer support", "community resources"],
+  authors: [{ name: "A Vision For You", url: "https://avisionforyou.org" }],
+  creator: "A Vision For You",
+  publisher: "A Vision For You",
   robots: {
     index: true,
     follow: true,
@@ -37,22 +37,22 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'en_US',
     url: 'https://avisionforyou.org',
-    siteName: 'A Vision For You Recovery',
-    title: 'A Vision For You Recovery | Faith-Based Recovery in Louisville, KY',
-    description: 'Comprehensive recovery support for homeless, addicted, and mentally ill individuals. Join our community-based programs in Louisville, Kentucky.',
+    siteName: 'A Vision For You',
+    title: 'A Vision For You | Faith-Based Community Support in Louisville, KY',
+    description: 'Comprehensive recovery support for individuals and families. Join our community-based programs in Louisville, Kentucky.',
     images: [
       {
         url: '/og-image.jpg',
         width: 1200,
         height: 630,
-        alt: 'A Vision For You Recovery',
+        alt: 'A Vision For You',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'A Vision For You Recovery | Louisville, KY',
-    description: 'Faith-based recovery center providing IOP programs, peer support, and community resources.',
+    title: 'A Vision For You | Louisville, KY',
+    description: 'Faith-based community support center providing peer support and community resources.',
     images: ['/og-image.jpg'],
   },
   manifest: '/manifest.json',

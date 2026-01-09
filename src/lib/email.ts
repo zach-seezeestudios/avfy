@@ -129,7 +129,7 @@ export async function sendMeetingReminder(
           
           <div style="border-top: 1px solid #e5e7eb; margin-top: 30px; padding-top: 20px; color: #6b7280; font-size: 12px;">
             <p style="margin: 0;">
-              A Vision For You Recovery<br/>
+              A Vision For You<br/>
               <a href="https://avisionforyou.org" style="color: #3b82f6; text-decoration: none;">Visit our website</a>
             </p>
           </div>
@@ -164,11 +164,11 @@ export async function sendAdmissionConfirmation(
     const result = await resend.emails.send({
       from: 'A Vision For You <noreply@avisionforyou.org>',
       to: email,
-      subject: 'Thank You for Your Interest in A Vision For You Recovery',
+      subject: 'Thank You for Your Interest in A Vision For You',
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
           <div style="background-color: #1e40af; padding: 30px; border-radius: 8px 8px 0 0;">
-            <h1 style="color: white; margin: 0; text-align: center;">A Vision For You Recovery</h1>
+            <h1 style="color: white; margin: 0; text-align: center;">A Vision For You</h1>
           </div>
           
           <div style="background-color: #f9fafb; padding: 30px;">
@@ -205,7 +205,7 @@ export async function sendAdmissionConfirmation(
           
           <div style="background-color: #e5e7eb; padding: 20px; text-align: center; border-radius: 0 0 8px 8px;">
             <p style="color: #6b7280; font-size: 14px; margin: 0;">
-              A Vision For You Recovery<br>
+              A Vision For You<br>
               1675 Story Ave, Louisville, KY 40206<br>
               <a href="https://avisionforyou.org" style="color: #3b82f6; text-decoration: none;">avisionforyou.org</a>
             </p>
@@ -285,7 +285,7 @@ export async function sendAdmissionNotificationToAdmin(
           
           <div style="background-color: #e5e7eb; padding: 20px; text-align: center; border-radius: 0 0 8px 8px;">
             <p style="color: #6b7280; font-size: 12px; margin: 0;">
-              This is an automated notification from A Vision For You Recovery admissions system.
+              This is an automated notification from A Vision For You admissions system.
             </p>
           </div>
         </div>
@@ -335,7 +335,7 @@ export async function sendDonationThankYou(
             
             <p style="color: #374151; font-size: 16px; line-height: 1.6;">
               Your ${isRecurring ? 'recurring ' : ''}donation of <strong>${formattedAmount}</strong> ${isRecurring ? 'per ' + frequency.toLowerCase() : ''} 
-              has been received. Your support makes a real difference in the lives of individuals on their recovery journey.
+              has been received. Your support makes a real difference in the lives of the people we serve.
             </p>
             
             <div style="background-color: white; border: 2px solid #10b981; padding: 25px; margin: 25px 0; border-radius: 8px; text-align: center;">
@@ -347,10 +347,10 @@ export async function sendDonationThankYou(
               <h2 style="color: #059669; margin: 0 0 15px 0; font-size: 18px;">Your Impact</h2>
               <p style="color: #374151; line-height: 1.6; margin: 0;">
                 Your contribution helps us provide:<br><br>
-                ✅ Free recovery meetings and support groups<br>
-                ✅ Evidence-based treatment programs<br>
-                ✅ Peer support and mentorship<br>
-                ✅ Resources for families affected by addiction
+                ✅ Free meetings and support groups<br>
+                ✅ Compassionate community support<br>
+                ✅ Peer mentorship and guidance<br>
+                ✅ Resources for individuals and families
               </p>
             </div>
             
@@ -373,7 +373,7 @@ export async function sendDonationThankYou(
               Tax-deductible receipt will be sent separately
             </p>
             <p style="color: #6b7280; font-size: 12px; margin: 0;">
-              A Vision For You Recovery | EIN: XX-XXXXXXX<br>
+              A Vision For You | EIN: XX-XXXXXXX<br>
               1675 Story Ave, Louisville, KY 40206
             </p>
           </div>
@@ -516,7 +516,7 @@ export async function sendDonationConfirmationEmail(
             <div class="content">
               <p>Hi ${donorName},</p>
               
-              <p>We are incredibly grateful for your donation of <strong>$${amount.toFixed(2)}</strong> to A Vision For You Recovery. Your compassion and support make a real difference in the lives of people seeking recovery and hope.</p>
+              <p>We are incredibly grateful for your donation of <strong>$${amount.toFixed(2)}</strong> to A Vision For You. Your compassion and support make a real difference in the lives of the people we serve.</p>
               
               <div class="impact-box">
                 <h3 style="margin-top: 0;">Your Impact:</h3>
@@ -557,19 +557,19 @@ export async function sendDonationConfirmationEmail(
                 <strong>Status:</strong> Received & Processing
               </p>
 
-              <p>You'll receive a formal tax receipt via email shortly. A Vision For You Recovery is a 501(c)(3) nonprofit organization - your donation is tax-deductible.</p>
+              <p>You'll receive a formal tax receipt via email shortly. A Vision For You is a 501(c)(3) nonprofit organization - your donation is tax-deductible.</p>
 
               <h2>Questions?</h2>
               <p>If you have any questions about your donation or want to learn more about our programs, please don't hesitate to reach out to us at <strong>admin@avisionforyou.org</strong></p>
 
-              <p style="margin-top: 30px;">With deep gratitude,<br><strong>The A Vision For You Recovery Team</strong></p>
+              <p style="margin-top: 30px;">With deep gratitude,<br><strong>The A Vision For You Team</strong></p>
 
               <div class="footer">
-                <p>A Vision For You Recovery<br>
+                <p>A Vision For You<br>
                 1675 Story Ave, Louisville, KY 40206<br>
-                <a href="https://avisionforyou.vercel.app" style="color: #7c3aed;">avisionforyou.vercel.app</a></p>
+                <a href="https://avisionforyou.org" style="color: #3b82f6;">avisionforyou.org</a></p>
                 <p style="margin-top: 20px; border-top: 1px solid #ddd; padding-top: 20px;">
-                  This email was sent to ${recipientEmail} because you made a donation to A Vision For You Recovery.
+                  This email was sent to ${recipientEmail} because you made a donation to A Vision For You.
                 </p>
               </div>
             </div>
@@ -580,9 +580,9 @@ export async function sendDonationConfirmationEmail(
 
     const result = await sendEmail({
       to: recipientEmail,
-      subject: `Thank You for Your ${amount < 100 ? 'Generous' : 'Major'} Donation - A Vision For You Recovery`,
+      subject: `Thank You for Your ${amount < 100 ? 'Generous' : 'Major'} Donation - A Vision For You`,
       html,
-      from: 'A Vision For You Recovery <noreply@avisionforyou.org>'
+      from: 'A Vision For You <noreply@avisionforyou.org>'
     })
 
     console.log('✅ Donation confirmation email sent successfully to:', recipientEmail, result)

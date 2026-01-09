@@ -34,7 +34,7 @@ export default function Home() {
       {/* Hero Section */}
       <section className="bg-gradient-to-r from-brand-purple via-purple-700 to-brand-green text-white py-24">
         <div className="max-w-7xl mx-auto px-4 text-center">
-          <h1 className="text-5xl md:text-6xl font-bold mb-4">A Vision For You Recovery</h1>
+          <h1 className="text-5xl md:text-6xl font-bold mb-4">A Vision For You</h1>
           <p className="text-xl mb-2 font-semibold">501(c)(3) Charity</p>
           <p className="text-lg md:text-xl mb-8 opacity-95">"To empower the homeless, addicted, maladjusted, and mentally ill to lead productive lives through housing, education, self-help, treatment, or any other available resource"</p>
           <div className="flex justify-center gap-4 flex-wrap">
