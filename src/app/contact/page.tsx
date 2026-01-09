@@ -118,7 +118,7 @@ export default function ContactPage() {
                 </div>
               </div>
               <address className="not-italic text-gray-700">
-                <strong>A Vision For You Recovery</strong><br />
+                <strong>A Vision For You</strong><br />
                 1675 Story Ave<br />
                 Louisville, KY 40206
               </address>

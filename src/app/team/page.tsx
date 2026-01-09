@@ -21,7 +21,7 @@ export default function Team() {
       title: 'President & Executive Director',
       role: 'board',
       credentials: '',
-      bio: 'Lucas founded A Vision For You Recovery and leads the organization with passion and dedication to helping individuals find recovery and transformation.',
+      bio: 'Lucas founded A Vision For You and leads the organization with passion and dedication to serving individuals and families.',
       email: 'lucas@avisionforyourecovery.org',
       image: '/team/lucas-bennett.png'
     },
@@ -219,7 +219,7 @@ export default function Team() {
                 <h2 className="text-3xl font-bold mb-4">Our Commitment to Governance</h2>
                 <div className="space-y-4 text-purple-100 leading-relaxed">
                   <p>
-                    A Vision For You Recovery operates with full transparency and accountability as a 501(c)(3) nonprofit organization. Our Board of Directors meets quarterly to review program outcomes, financial performance, and strategic direction.
+                    A Vision For You operates with full transparency and accountability as a 501(c)(3) nonprofit organization. Our Board of Directors meets quarterly to review program outcomes, financial performance, and strategic direction.
                   </p>
                   <p>
                     <strong className="text-white">Financial Oversight:</strong> Our Finance Committee reviews all financial statements monthly. We maintain independent audits and make our Form 990 publicly available.

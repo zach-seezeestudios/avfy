@@ -128,7 +128,7 @@ export default function DonationsDashboard() {
               Make Another Donation
             </Link>
           </div>
-          <p className="text-gray-600 mt-2">Track and manage your donations to A Vision For You Recovery</p>
+          <p className="text-gray-600 mt-2">Track and manage your donations to A Vision For You</p>
         </div>
 
         {/* Stats */}

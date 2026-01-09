@@ -282,7 +282,7 @@ export default function ImpactPage() {
             <h2 className="text-3xl font-bold mb-6">Our Approach to Measurable Impact</h2>
             <div className="space-y-4 text-purple-100 leading-relaxed">
               <p>
-                A Vision For You Recovery operates with a commitment to evidence-based practices and transparent outcome measurement. Our comprehensive programs address the full spectrum of recovery needs—from immediate crisis intervention to long-term sustainability planning.
+                A Vision For You operates with a commitment to evidence-based practices and transparent outcome measurement. Our comprehensive programs address the full spectrum of community needs—from immediate crisis intervention to long-term support planning.
               </p>
               <p>
                 <strong className="text-white">Cost-Effectiveness:</strong> With an average cost of $4,200 per client served, we deliver outcomes that exceed industry benchmarks. Our 83% program completion rate surpasses the national average of 68% for residential recovery programs.

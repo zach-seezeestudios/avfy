@@ -119,7 +119,7 @@ export default function Donate() {
         <div className="max-w-4xl mx-auto px-4 text-center">
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4">Make an Impact Today</h1>
           <p className="text-lg sm:text-xl opacity-90 mb-4 sm:mb-6">Your donation directly transforms lives through recovery support, housing, and hope</p>
-          <p className="text-sm sm:text-lg opacity-75">A Vision For You Recovery is a 501(c)(3) nonprofit - EIN: XX-XXXXXXX</p>
+          <p className="text-sm sm:text-lg opacity-75">A Vision For You is a 501(c)(3) nonprofit - EIN: XX-XXXXXXX</p>
         </div>
       </section>
 
@@ -359,7 +359,7 @@ export default function Donate() {
                 Secure payment powered by {paymentMethod === 'square' ? 'Square' : 'Stripe'}
               </p>
               <p className="text-xs text-gray-500">
-                A Vision For You Recovery is a 501(c)(3) nonprofit. Your donation is tax-deductible.
+                A Vision For You is a 501(c)(3) nonprofit. Your donation is tax-deductible.
               </p>
             </div>
           </div>
