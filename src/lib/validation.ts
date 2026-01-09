@@ -39,7 +39,7 @@ export type Newsletter = z.infer<typeof NewsletterSchema>
 export const MeetingSchema = z.object({
   title: z.string().min(1).max(200),
   description: z.string().min(1).max(1000),
-  program: z.string().min(1).max(200),
+  program: z.string().min(1).max(200).optional(),
   startTime: z.string().datetime(),
   endTime: z.string().datetime(),
   format: z.enum(['ONLINE', 'IN_PERSON']),
@@ -48,9 +48,6 @@ export const MeetingSchema = z.object({
 }).refine(
   (data) => new Date(data.endTime) > new Date(data.startTime),
   { message: "End time must be after start time", path: ["endTime"] }
-).refine(
-  (data) => new Date(data.startTime) > new Date(),
-  { message: "Start time must be in the future", path: ["startTime"] }
 ).refine(
   (data) => data.format === 'IN_PERSON' ? !!data.location : true,
   { message: "Location required for in-person meetings", path: ["location"] }
