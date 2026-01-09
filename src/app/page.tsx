@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import ImpactMetrics from '@/components/shared/ImpactMetrics'
+import LeadCaptureCTA from '@/components/shared/LeadCaptureCTA'
 
 const TESTIMONIALS = [
   {
@@ -76,6 +77,9 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* Lead Capture CTA */}
+      <LeadCaptureCTA variant="banner" />
 
       {/* Impact Metrics */}
       <ImpactMetrics />

@@ -1,5 +1,6 @@
 import { getPrograms } from '@/lib/cms'
 import { ProgramView } from '@/components/programs/ProgramView'
+import LeadCaptureCTA from '@/components/shared/LeadCaptureCTA'
 
 export const revalidate = 60
 
@@ -40,6 +41,9 @@ export default async function Programs() {
           </div>
         </div>
       </section>
+
+      {/* Lead Capture CTA */}
+      <LeadCaptureCTA variant="banner" />
 
       {/* Call to Action */}
       <section className="bg-gradient-to-r from-brand-purple to-purple-900 text-white py-12 mt-16">
