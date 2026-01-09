@@ -55,16 +55,16 @@ export async function POST(request: NextRequest) {
         capacity: 100
       },
       {
-        name: "Women's Program",
-        slug: 'womens-program-seed',
-        description: 'Specialized recovery program for women',
-        longDescription: 'Trauma-informed for women',
-        programType: 'SHELTER',
-        schedule: 'Residential',
+        name: 'DUI Education & Supervision',
+        slug: 'dui-classes-seed',
+        description: 'Court-ordered DUI education, supervision, and support services',
+        longDescription: 'Comprehensive DUI education program meeting court requirements',
+        programType: 'OUTPATIENT',
+        schedule: 'Flex Hours',
         location: '1675 Story Ave, Louisville, KY 40206',
         phone: '(502) 555-0103',
-        email: 'womens@avisionforyou.org',
-        capacity: 25
+        email: 'dui@avisionforyou.org',
+        capacity: 50
       }
     ]
 
