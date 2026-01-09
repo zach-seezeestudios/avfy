@@ -1,11 +1,11 @@
 {
-  "name": "A Vision For You Recovery",
-  "short_name": "AVFY Recovery",
+  "name": "A Vision For You",
+  "short_name": "AVFY",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
-  "description": "Faith-based recovery resources, programs, and 24/7 contact access.",
+  "description": "Faith-based community resources, programs, and 24/7 support.",
   "icons": [
     {
       "src": "/icon.png",
