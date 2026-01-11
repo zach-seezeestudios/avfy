@@ -31,8 +31,7 @@ export default function Navbar() {
               style={{ filter: 'brightness(1.2) contrast(1.1)' }}
               priority
             />
-            <span className="hidden xs:inline">A Vision For You</span>
-            <span className="inline xs:hidden">AVFY</span>
+            <span>A Vision For You</span>
           </Link>
 
           {/* Desktop Navigation Links */}

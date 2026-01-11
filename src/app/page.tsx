@@ -32,16 +32,33 @@ const PROGRAMS = [
 export default function Home() {
   return (
     <div className="min-h-screen bg-white">
-      {/* Hero Section */}
-      <section className="bg-gradient-to-r from-brand-purple via-purple-700 to-brand-green text-white py-24">
-        <div className="max-w-7xl mx-auto px-4 text-center">
-          <h1 className="text-5xl md:text-6xl font-bold mb-4">A Vision For You</h1>
-          <p className="text-xl mb-2 font-semibold">501(c)(3) Charity</p>
-          <p className="text-lg md:text-xl mb-8 opacity-95">"To empower the homeless, addicted, maladjusted, and mentally ill to lead productive lives through housing, education, self-help, treatment, or any other available resource"</p>
-          <div className="flex justify-center gap-4 flex-wrap">
-            <Link href="/login?callbackUrl=/assessment" className="px-8 py-4 bg-white text-brand-purple rounded-lg font-bold hover:bg-brand-green hover:text-white transition">Explore Programs</Link>
-            <Link href="/donate" className="px-8 py-4 bg-brand-green text-brand-purple rounded-lg font-bold hover:bg-green-400 transition">Make a Donation</Link>
-            <a href="tel:+15027496344" className="px-8 py-4 border-2 border-white text-white rounded-lg font-bold hover:bg-brand-green hover:border-brand-green transition">Call (502) 749-6344</a>
+      {/* Hero Section with Video Background */}
+      <section className="relative h-screen min-h-[600px] overflow-hidden">
+        {/* Video Background */}
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          className="absolute top-0 left-0 w-full h-full object-cover"
+        >
+          <source src="/videos/cloud-background.mp4" type="video/mp4" />
+        </video>
+        
+        {/* Dark overlay for text readability */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/40 to-black/60" />
+        
+        {/* Content */}
+        <div className="relative z-10 h-full flex items-center justify-center text-white py-24">
+          <div className="max-w-7xl mx-auto px-4 text-center">
+            <h1 className="text-5xl md:text-6xl font-bold mb-4 drop-shadow-lg">A Vision For You</h1>
+            <p className="text-xl mb-2 font-semibold drop-shadow-md">501(c)(3) Charity</p>
+            <p className="text-lg md:text-xl mb-8 opacity-95 drop-shadow-md max-w-4xl mx-auto">"To empower the homeless, addicted, maladjusted, and mentally ill to lead productive lives through housing, education, self-help, treatment, or any other available resource"</p>
+            <div className="flex justify-center gap-4 flex-wrap">
+              <Link href="/login?callbackUrl=/assessment" className="px-8 py-4 bg-white text-brand-purple rounded-lg font-bold hover:bg-brand-green hover:text-white transition shadow-lg hover:shadow-xl">Explore Programs</Link>
+              <Link href="/donate" className="px-8 py-4 bg-brand-green text-white rounded-lg font-bold hover:bg-green-500 transition shadow-lg hover:shadow-xl">Make a Donation</Link>
+              <a href="tel:+15027496344" className="px-8 py-4 border-2 border-white bg-black/20 backdrop-blur-sm text-white rounded-lg font-bold hover:bg-brand-green hover:border-brand-green transition shadow-lg hover:shadow-xl">Call (502) 749-6344</a>
+            </div>
           </div>
         </div>
       </section>

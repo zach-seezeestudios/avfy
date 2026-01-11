@@ -74,13 +74,13 @@ export default function Team() {
       image: '/team/gregory-haynes.png'
     },
     {
-      name: 'Steven Furlow',
+      name: 'Josh Altizer',
       title: 'Surrender Program Director',
       role: 'leadership',
       credentials: '',
-      bio: 'Steven directs the flagship Surrender Program, guiding participants through peer-driven recovery and 12-step principles.',
-      email: 'steven.furlow@avisionforyourecovery.org',
-      image: '/team/steven-furlow.png'
+      bio: 'Josh is an alumni who was originally criminal justice involved when he went through the program. He initially struggled to grasp recovery and even returned to the Surrender Program for a refocus. After Josh achieved recovery success, he knew he had to dedicate his life to walking alongside clients as they overcome the challenges of recovery.',
+      email: 'josh.altizer@avisionforyourecovery.org',
+      image: '/team/josh-altizer.png'
     }
   ]
 

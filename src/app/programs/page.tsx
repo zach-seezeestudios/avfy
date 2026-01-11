@@ -5,7 +5,35 @@ import LeadCaptureCTA from '@/components/shared/LeadCaptureCTA'
 export const revalidate = 60
 
 export default async function Programs() {
-  const programs = await getPrograms()
+  const rawPrograms = await getPrograms()
+
+  // Remove Women's Program and ensure DUI program is present
+  const filtered = rawPrograms.filter(
+    (p) => p.slug !== 'womens-program' && !/women/i.test(p.title)
+  )
+  const hasDui = filtered.some((p) => p.slug === 'dui-classes')
+  const programs = hasDui
+    ? filtered
+    : [
+        ...filtered,
+        {
+          title: 'DUI Education & Supervision',
+          slug: 'dui-classes',
+          category: 'Court-Ordered Programs',
+          description: 'Court-ordered DUI education, supervision, and support services',
+          fullDescription:
+            'Comprehensive DUI education program meeting court requirements with individualized supervision and support. We work with the legal system to provide evidence-based education and intervention.',
+          details: [
+            'Court-ordered DUI education classes',
+            'IDRC (Impaired Driving Resource Center) certified education',
+            'Individual and group supervision options',
+            'Urine drug screening services',
+            'Program documentation for court',
+            'Flexible scheduling for work and family',
+            'Legal referral networks and partnerships'
+          ]
+        }
+      ]
 
   return (
     <div className="min-h-screen bg-white">

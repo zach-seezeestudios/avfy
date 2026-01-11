@@ -66,7 +66,7 @@ const fallbackPrograms: Record<string, ProgramInfo> = {
     details: [
       'Faith-based 12-step classes on campus',
       'Life Recovery Bible distribution',
-      'Minister training program for men and women in recovery',
+      'Minister training program for men in recovery',
       'Prison ministry and reentry programs launching in 2026',
       'Weekly faith-based classes taught by leadership'
     ]
